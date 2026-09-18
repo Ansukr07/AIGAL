@@ -3,6 +3,12 @@ import { Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, Ci
 
 import FeatureModel from './FeatureModels';
 type Info = {title:string;body:string};
+function LandingNav({mobileNav,setMobileNav,pricing,contact}:{mobileNav:boolean;setMobileNav:(v:boolean)=>void;pricing:()=>void;contact:()=>void}){
+ const [open,setOpen]=useState(false);
+ useEffect(()=>{const close=(e:MouseEvent)=>{if(!(e.target as HTMLElement).closest('.nav-product-menu'))setOpen(false)};document.addEventListener('click',close);return()=>document.removeEventListener('click',close)},[]);
+ const go=()=>{setOpen(false);setMobileNav(false)};
+ return <LandingNav mobileNav={mobileNav} setMobileNav={setMobileNav} pricing={pricing} contact={contact}/>
+}
 const releases = [
  {title:'Your legal workspace',body:'Keep matters, documents, and research plans together in one focused workspace.',date:'SEP 18, 2026',detail:'Create a matter, store supporting documents, and return to the context you need. Local SQLite persistence is available in the development workspace.'},
  {title:'Research planning',body:'Turn a legal question into a structured starting point for your research.',date:'SEP 18, 2026',detail:'Research planning previews organize the steps toward a source-grounded memo. Live legal research and citation verification are planned integrations.'},
