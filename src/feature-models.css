@@ -59,3 +59,7 @@
 .interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(6),
 .interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(8){transform:translateY(-16px)}
 .interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(7){transform:translateY(-2px) scale(.78)}
+
+/* Keep the third model calm and architectural; no hover displacement or tilt. */
+.interactive-feature-model.model-2 .model-perspective{transform:none!important}
+.interactive-feature-model.model-2 .cascade-panel{transform:none!important;transition:none}
