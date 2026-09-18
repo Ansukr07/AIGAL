@@ -1,0 +1,31 @@
+.aigal-landing .interactive-feature-model{--model-rotate-x:0deg;--model-rotate-y:0deg;display:block;position:relative;width:100%;height:348px;padding:0;margin:16px 0 14px;perspective:900px;border-radius:6px;background:none;text-align:center;touch-action:manipulation;isolation:isolate}
+.interactive-feature-model .model-perspective{display:grid;place-items:center;height:100%;transform:rotateX(var(--model-rotate-x)) rotateY(var(--model-rotate-y));transition:transform 350ms cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;pointer-events:none}
+.interactive-feature-model svg{width:280px;max-width:100%;height:310px;overflow:visible;transition:filter 500ms;pointer-events:none}
+.interactive-feature-model .model-surface{fill:#080909;stroke:#70777e;stroke-width:.55;stroke-linejoin:round;transition:stroke 600ms,fill 600ms}
+.interactive-feature-model .model-inner{stroke:#292e33;stroke-width:.5;stroke-linecap:round;transition:stroke 600ms}
+.interactive-feature-model .model-edge{stroke:#41474d;stroke-width:.5;transition:stroke 600ms}
+.interactive-feature-model .model-seam{stroke:#1c2024;stroke-width:.5}
+.interactive-feature-model .model-part{transition:transform 750ms cubic-bezier(.32,.72,0,1);transform-box:view-box;transform-origin:center}
+.foundation-emblem{stroke:#33383f;stroke-width:.65;stroke-linecap:round;transition:stroke 600ms}
+.agent-indicator{fill:#686f79}.agent-indicator circle{transition:fill 500ms}
+.model-interaction-hint{position:absolute;bottom:0;left:0;right:0;font-size:11px;letter-spacing:.15px;color:#77828e;opacity:0;transform:translateY(4px);transition:opacity 300ms,transform 300ms;pointer-events:none}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .model-surface{stroke:#bbc3d0;fill:#0b0d10}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .model-inner{stroke:#475360}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .model-edge{stroke:#8895a7}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .model-interaction-hint{opacity:1;transform:translateY(0)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .foundation-layer{transform:translateY(calc(var(--part) * -8px))}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .foundation-emblem{stroke:#a6b5c9}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .agent-block-0{transform:translateY(-17px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .agent-block-1{transform:translate(-10px,7px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .agent-block-2{transform:translate(-12px,-9px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .agent-block-3{transform:translate(12px,6px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .agent-block-4{transform:translate(12px,-10px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .agent-block-5{transform:translateY(13px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .agent-indicator circle{animation:agent-dot-pulse 1600ms ease-in-out infinite}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel{transform:translate(calc((6 - var(--part)) * 2px),calc((6 - var(--part)) * -2px));transition-delay:calc(var(--part) * 20ms)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-model{filter:drop-shadow(0 0 8px #6f86aa16)}
+@keyframes agent-dot-pulse{0%,100%{fill:#545f70}50%{fill:#d1dcf0}}
+@media(max-width:1250px){.aigal-landing .interactive-feature-model{height:300px}.interactive-feature-model svg{width:250px;height:280px}}
+@media(max-width:1000px){.aigal-landing .interactive-feature-model{height:270px}.interactive-feature-model svg{width:225px;height:255px}}
+@media(max-width:760px){.aigal-landing .interactive-feature-model{height:315px;max-width:400px;margin:12px auto 20px}.interactive-feature-model svg{width:280px;height:310px}.model-interaction-hint{opacity:.65;font-size:11px}.interactive-feature-model .model-interaction-hint{transform:none}}
+@media(prefers-reduced-motion:reduce){.interactive-feature-model .model-perspective{transform:none!important}.interactive-feature-model *{transition:none!important;animation:none!important}.interactive-feature-model .model-interaction-hint{transform:none}}
