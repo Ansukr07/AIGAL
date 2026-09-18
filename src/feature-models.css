@@ -29,3 +29,18 @@
 @media(max-width:1000px){.aigal-landing .interactive-feature-model{height:270px}.interactive-feature-model svg{width:225px;height:255px}}
 @media(max-width:760px){.aigal-landing .interactive-feature-model{height:315px;max-width:400px;margin:12px auto 20px}.interactive-feature-model svg{width:280px;height:310px}.model-interaction-hint{opacity:.65;font-size:11px}.interactive-feature-model .model-interaction-hint{transform:none}}
 @media(prefers-reduced-motion:reduce){.interactive-feature-model .model-perspective{transform:none!important}.interactive-feature-model *{transition:none!important;animation:none!important}.interactive-feature-model .model-interaction-hint{transform:none}}
+
+/* Cascade interaction: the hovered center panel drops while its neighbors lift. */
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(1),
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(13){transform:translateY(-18px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(2),
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(12){transform:translateY(-15px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(3),
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(11){transform:translateY(-12px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(4),
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(10){transform:translateY(-9px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(5),
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(9){transform:translateY(-6px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(6),
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(8){transform:translateY(-3px)}
+.interactive-feature-model:is(:hover,:focus-visible,.model-active) .cascade-panel:nth-of-type(7){transform:translateY(24px)}
