@@ -15,3 +15,8 @@ body.landing-body{background:#080909;color:#f4f4f4}.aigal-landing{font-family:In
 .landing-nav>button:nth-of-type(2){font-size:0}.landing-nav>button:nth-of-type(2)::after{content:'Contact';font-size:14px}
 .landing-nav>a:nth-of-type(5){font-size:0;background:#f4f4f4;color:#101112;margin-left:3px;padding-left:17px;padding-right:17px}.landing-nav>a:nth-of-type(5)::after{content:'Login';font-size:14px}.landing-nav>a:nth-of-type(5):hover{background:#fff;color:#101112}
 @media(max-width:760px){.landing-nav.landing-nav-open>a:first-child,.landing-nav.landing-nav-open>button:nth-of-type(2),.landing-nav.landing-nav-open>a:nth-of-type(5){text-align:center;width:100%;box-sizing:border-box}}
+
+/* Floating glass header shell from the supplied reference. */
+.landing-header{top:14px;width:calc(100% - 48px);max-width:1400px;height:64px;margin:0 auto;border:1px solid rgba(255,255,255,.13);border-radius:22px;background:rgba(10,11,12,.68);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);box-shadow:0 14px 42px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)}
+.landing-header-inner{width:calc(100% - 34px);max-width:none}
+@media(max-width:760px){.landing-header{top:10px;width:calc(100% - 20px);height:60px;border-radius:18px}.landing-header-inner{width:calc(100% - 24px)}.landing-nav.landing-nav-open{top:68px;left:0;right:0;border-radius:18px}}
