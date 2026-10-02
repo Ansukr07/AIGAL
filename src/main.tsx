@@ -1,9 +1,13 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import GuidedWorkspace from './GuidedWorkspace';
 import Landing from './Landing';
 import './styles.css';
 import './landing.css';
+import './guided.css';
+import './guided-overrides.css';
 const isWorkspace = window.location.pathname.startsWith('/app');
 document.body.classList.toggle('landing-body', !isWorkspace);
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode>{isWorkspace ? <App/> : <Landing/>}</React.StrictMode>);
+const path = window.location.pathname;
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode>{path.startsWith('/app/user') || path.startsWith('/app/lawyer/research') ? <GuidedWorkspace/> : isWorkspace ? <App/> : <Landing/>}</React.StrictMode>);
