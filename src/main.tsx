@@ -10,4 +10,5 @@ import './guided-overrides.css';
 const isWorkspace = window.location.pathname.startsWith('/app');
 document.body.classList.toggle('landing-body', !isWorkspace);
 const path = window.location.pathname;
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode>{path.startsWith('/app/user') || path.startsWith('/app/lawyer/research') ? <GuidedWorkspace/> : isWorkspace ? <App/> : <Landing/>}</React.StrictMode>);
+const isGuidedWorkspace = path.startsWith('/app/user') || path.startsWith('/app/lawyer/research');
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode>{isGuidedWorkspace ? <GuidedWorkspace/> : isWorkspace ? <App/> : <Landing/>}</React.StrictMode>);
