@@ -10,3 +10,6 @@ backend/.venv/
 backend/data/
 backend/**/__pycache__/
 *.log
+
+public/Satoshi_Complete/
+public/CabinetGrotesk_Complete/

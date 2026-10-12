@@ -1,0 +1,98 @@
+/* Readable type and roomier controls throughout the lawyer workspace. */
+.app,.lawyer-chat,.lawyer-guided-workspace{font-size:16px;line-height:1.5}
+.app .sidebar,.lawyer-chat .chat-sidebar,.lawyer-guided-workspace .guided-sidebar{width:256px}
+.app .main-shell,.lawyer-chat .chat-main{margin-left:256px;width:calc(100% - 256px)}
+.lawyer-chat .chat-composer-wrap{left:256px}
+.app .brand,.lawyer-chat .chat-brand,.lawyer-guided-workspace .guided-brand{font-size:21px}
+.app .workspace{padding:13px;gap:11px}
+.app .workspace strong,.app .profile strong,.lawyer-chat .chat-profile strong{font-size:14px}
+.app .workspace small,.app .profile small,.lawyer-chat .chat-profile small{font-size:12px;line-height:1.4}
+.app .nav-label,.lawyer-chat .chat-workspace-nav>span,.lawyer-guided-workspace .guided-workspace-label{font-size:12px}
+.app .sidebar nav button,.lawyer-chat .chat-workspace-nav>a,.lawyer-guided-workspace .guided-sidebar nav button{font-size:15px;min-height:46px;gap:13px}
+.app .sidebar nav button svg,.lawyer-chat .chat-workspace-nav>a svg,.lawyer-guided-workspace .guided-sidebar nav button svg{width:20px;height:20px}
+.app .workspace-route-link,.app .subnav,.lawyer-chat .chat-route-link,.lawyer-guided-workspace .guided-sidebar-bottom>a{font-size:13px;min-height:42px}
+.app .topbar,.lawyer-chat .chat-topbar,.lawyer-guided-workspace .guided-topbar{min-height:68px}
+.app .breadcrumb,.app .top-actions,.lawyer-chat .chat-overline,.lawyer-chat .chat-top-actions,.lawyer-guided-workspace .guided-topbar{font-size:14px}
+.app main{max-width:1540px;padding:0 38px}
+.app .page-heading{margin:36px 0 28px}
+.app h1,.practice-heading h1{font-size:34px;line-height:1.15}
+.app .page-heading p,.practice-heading p{font-size:16px;line-height:1.5}
+.app .primary,.app .secondary,.practice-primary{min-height:44px;font-size:15px;padding:11px 16px}
+.app .section-heading h2{font-size:21px}
+.app .section-heading p,.app .panel p,.app .help p,.app .settings p{font-size:15px;line-height:1.6}
+.app .text-button,.app .saved-row,.app .document-row,.app .settings label,.app .modal label{font-size:15px}
+.app :is(input,textarea,select){font-size:16px}
+.app th{font-size:12px;letter-spacing:.04em;padding-block:14px}
+.app td{font-size:15px;padding-block:20px}
+.app .matter-link strong{font-size:15px}
+.app .matter-link small,.app .table-date{font-size:13px;line-height:1.45}
+.app .badge,.app .sample-tag{font-size:12px;padding:5px 8px}
+.app .empty,.app .info-banner,.app .upload-zone{font-size:15px;line-height:1.55}
+.app .panel{min-width:0}
+.app .table-scroll{overflow-x:auto}
+.practice-overview{padding-top:32px}
+.practice-workspace,.practice-lower{grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);gap:20px}
+.practice-matter-bar{height:52px;font-size:12px}
+.practice-matter-state{font-size:11px}
+.practice-overline{font-size:12px}
+.practice-matter h2{font-size:32px}
+.practice-matter-intro{font-size:16px;line-height:1.55}
+.practice-matter-actions button,.practice-inline-action{min-height:44px;font-size:14px;padding:11px 14px}
+.practice-activity h3{font-size:18px}
+.practice-activity strong{font-size:15px}
+.practice-activity small{font-size:13px;line-height:1.5}
+.practice-activity-icon{width:36px;height:36px;flex-basis:36px}
+.practice-assistant-head{height:65px}
+.practice-assistant-head strong{font-size:15px}
+.practice-assistant-head small{font-size:12px}
+.practice-assistant-body{padding:32px 28px}
+.practice-assistant-body h2{font-size:27px}
+.practice-assistant-body p{font-size:16px;line-height:1.6}
+.practice-prompt textarea{min-height:145px;font-size:16px}
+.practice-assistant-foot{font-size:13px}
+.practice-summary button{min-height:72px}
+.practice-summary button span{font-size:15px}
+.practice-summary button strong{font-size:22px}
+.practice-section-head h2{font-size:20px}
+.practice-section-head p{font-size:13px}
+.practice-section-head>button{font-size:14px;min-height:40px}
+.practice-matter-row,.practice-shortcuts>button{min-height:76px;gap:15px}
+.practice-row-copy strong,.practice-shortcuts strong{font-size:15px}
+.practice-row-copy small,.practice-shortcuts small{font-size:13px;line-height:1.4}
+.practice-row-status,.practice-list-empty{font-size:13px}
+.lawyer-chat .chat-new{min-height:44px;font-size:14px}
+.lawyer-chat .chat-side-label{font-size:12px}
+.lawyer-chat .chat-search input,.lawyer-chat .chat-history button{font-size:14px}
+.lawyer-chat .chat-history button{min-height:42px}
+.lawyer-chat .chat-history-empty{font-size:13px}
+.lawyer-chat .chat-thread{max-width:980px;padding:42px 38px 220px}
+.lawyer-chat .chat-empty h2{font-size:34px}
+.lawyer-chat .chat-empty>p{font-size:17px;line-height:1.55}
+.lawyer-chat .chat-prompts{gap:14px}
+.lawyer-chat .chat-prompts button{min-height:145px;padding:20px}
+.lawyer-chat .chat-prompts button strong{font-size:16px}
+.lawyer-chat .chat-prompts button small{font-size:14px;line-height:1.45}
+.lawyer-chat .answer-question p{font-size:20px}
+.lawyer-chat .answer-body h2{font-size:26px}
+.lawyer-chat .answer-body>p,.lawyer-chat .answer-steps>div{font-size:16px;line-height:1.6}
+.lawyer-chat .source-placeholder :is(strong,span){font-size:14px;line-height:1.5}
+.lawyer-chat .chat-composer{max-width:900px;padding:18px 20px}
+.lawyer-chat .chat-composer textarea{height:76px;font-size:16px;line-height:1.5}
+.lawyer-chat .chat-compose-bottom button,.lawyer-chat .chat-compose-bottom span{font-size:13px}
+.lawyer-chat .chat-disclaimer{font-size:12px}
+.lawyer-guided-workspace .guided-content{max-width:1480px;padding:38px 38px 100px}
+.lawyer-guided-workspace .guided-heading h1{font-size:34px;line-height:1.15}
+.lawyer-guided-workspace .guided-heading p{font-size:16px;line-height:1.5}
+.lawyer-guided-workspace .guided-panel{padding:30px}
+.lawyer-guided-workspace .guided-panel h2{font-size:24px}
+.lawyer-guided-workspace .guided-panel h3{font-size:19px}
+.lawyer-guided-workspace :is(.guided-panel>p,.guided-muted,.guided-disclaimer,.guided-source-empty p,.guided-list-row,.guided-steps li,.guided-source-card p){font-size:15px;line-height:1.6}
+.lawyer-guided-workspace :is(.guided-status,.guided-panel-head,.guided-list-row small){font-size:13px}
+.lawyer-guided-workspace :is(.guided-primary,.guided-query-row>button,.guided-result-actions button,.guided-upload>button){min-height:44px;font-size:15px;padding:10px 15px}
+.lawyer-guided-workspace :is(input,textarea,select){font-size:16px;line-height:1.5}
+.lawyer-guided-workspace .guided-query-row textarea{min-height:100px}
+.lawyer-guided-workspace .guided-result-grid{grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:20px}
+.lawyer-guided-workspace .guided-source-review{gap:20px}
+@media(max-width:1200px){.practice-workspace,.practice-lower,.lawyer-guided-workspace .guided-result-grid{grid-template-columns:1fr}.lawyer-chat .chat-prompts{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.app main,.lawyer-guided-workspace .guided-content{padding-left:24px;padding-right:24px}.lawyer-guided-workspace .guided-source-review{grid-template-columns:1fr}}
+@media(max-width:760px){.app .sidebar,.lawyer-chat .chat-sidebar,.lawyer-guided-workspace .guided-sidebar{width:min(310px,88vw)}.app .main-shell,.lawyer-chat .chat-main{margin-left:0;width:100%}.lawyer-chat .chat-composer-wrap{left:0}.app main,.lawyer-guided-workspace .guided-content{padding-left:17px;padding-right:17px}.app h1,.practice-heading h1,.lawyer-guided-workspace .guided-heading h1{font-size:29px}.practice-heading{align-items:flex-start;flex-direction:column;gap:16px}.practice-heading p{font-size:15px}.practice-heading .practice-primary{font-size:14px;padding:11px 15px}.practice-matter-content,.practice-assistant-body{padding:25px 20px}.practice-matter h2{font-size:28px}.practice-summary{grid-template-columns:1fr}.practice-summary button{min-height:64px}.lawyer-chat .chat-thread{padding:28px 18px 220px}.lawyer-chat .chat-empty h2{font-size:28px}.lawyer-chat .chat-empty>p{font-size:15px}.lawyer-chat .chat-prompts{grid-template-columns:1fr}.lawyer-chat .chat-prompts button{min-height:95px}.lawyer-chat .chat-composer{padding:14px}.lawyer-chat .chat-composer textarea{height:58px}.lawyer-guided-workspace .guided-panel{padding:21px}.lawyer-guided-workspace .guided-result-grid{grid-template-columns:1fr}}

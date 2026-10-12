@@ -1,0 +1,6 @@
+/* Fontshare serves the licensed webfonts; downloaded font packages stay local. */
+body,
+body *{font-family:'Satoshi',sans-serif!important}
+body{font-weight:500}
+body :is(h1,h2,h3,h4,h5,h6),
+body :is(.brand,.guided-brand,.chat-brand){font-family:'Cabinet Grotesk',sans-serif!important;font-weight:800!important}

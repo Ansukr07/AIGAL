@@ -1,50 +1,74 @@
 # AIGAL
 
-AIGAL is a React, TypeScript, and FastAPI prototype with separate public-user and lawyer workspaces. It supports issue organization, document previews, local legal-PDF search, and reviewable research planning. It does not provide verified legal advice or production lawyer matching.
+AIGAL is a local prototype for organizing Indian legal questions and lawyer research. It has a public guidance workspace, a lawyer workspace, and a FastAPI service for local matter, document, and research data. Consumer protection is the initial research domain.
 
-## Run locally on Windows
+**Prototype boundary:** AIGAL does not provide verified legal advice. Retrieved excerpts, AI reading drafts, citations, and lawyer profiles require independent review. The local API has no authentication or per-user document access controls; keep it bound to localhost.
 
-Requires Node.js 22+, pnpm (or npm), and Python 3.11+.
+## What is available
 
-### Backend
+| Area | Routes | Current capabilities |
+| --- | --- | --- |
+| Landing page | `/` | Product overview and links to both workspaces |
+| Public guidance | `/app/user` and its subpages | Describe an issue, organize a question, upload and preview a document, use a guided triage, see self-help steps, and browse illustrative lawyer profiles |
+| Lawyer dashboard | `/app/lawyer` | Matter overview, documents, saved research, source library, leads and profile placeholders |
+| Lawyer research | `/app/lawyer/research` and its subpages | Research plans, local PDF excerpts, source review, citation checks recorded for a draft, and memo preparation for lawyer review |
+| API | `/docs` on port 8000 | Local matters, documents, research, source index, and optional consent-gated AI helpers |
 
-In PowerShell:
+Public activity and some research state live in browser session storage. The backend stores matter records, uploaded files, indexed PDF pages, and saved research locally under `backend/data/`. The directory and environment files are ignored by Git.
+
+## Run locally
+
+Requires Node.js 22+, pnpm, and Python 3.11+. Use two PowerShell terminals from the repository root.
+
+### 1. Start the API
 
 ```powershell
 cd backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
-# Add a provider key to .env only if you want the optional, consent-gated AI features.
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000 --env-file .env
 ```
 
-### Frontend
+The `.env` file may contain empty provider keys for the local features. Do not commit real keys.
 
-In a second PowerShell terminal from the repository root:
+### 2. Start the frontend
 
 ```powershell
 pnpm install
 pnpm dev -- --port 5174
 ```
 
-Open <http://127.0.0.1:5174>. Vite proxies `/api` to the local FastAPI service on port 8000. FastAPI documentation is at <http://127.0.0.1:8000/docs>.
+Open [the app](http://127.0.0.1:5174) or [the API docs](http://127.0.0.1:8000/docs). Vite proxies `/api` to the local backend.
 
-## Optional AI configuration
+To check the frontend bundle, run `pnpm build`.
 
-Set `GROQ_API_KEY` in `backend/.env` to enable the consent-gated text features. The default Groq model is `openai/gpt-oss-120b`; `AIGAL_GROQ_MODEL` can override it. OpenAI can be configured as a text fallback. Semantic embeddings use a separate `OPENAI_API_KEY` and default to `text-embedding-3-small`. Never commit `.env` or place keys in frontend code.
+## Optional AI and local source index
 
-AI-generated reading drafts are unverified. Search results can be incomplete or out of date; lawyers must inspect original sources and independently assess the law.
+- `GROQ_API_KEY` enables consent-gated text reading features. `AIGAL_GROQ_MODEL` defaults to `openai/gpt-oss-120b`.
+- `OPENAI_API_KEY` enables OpenAI text fallback and optional semantic embeddings. `AIGAL_OPENAI_MODEL` and `AIGAL_EMBEDDING_MODEL` are set in `backend/.env.example`.
+- Without provider keys, the basic planning preview and keyword search still work. AI drafts and semantic ranking are optional.
+- The lawyer workflow can manually import a primary-source PDF linked to its original URL. The API stores a SHA-256 hash and searchable page text. That does **not** prove the PDF is authentic, current, or legally relevant.
+- `python -m scripts.seed_corpus` from `backend/` attempts to download and index two pinned example PDFs. The script rejects changed upstream files until their hashes are reviewed.
 
-## Product walkthroughs
+The UI requires explicit consent before sending eligible question text, document text, or excerpts to a configured AI provider. Returned content remains an unverified draft.
 
-- [Public user workflow](non-lawyer.md)
-- [Lawyer features](lawyer.md)
-- [Presentation workflow](workflow.md)
+## Fonts and assets
+
+The UI uses Cabinet Grotesk ExtraBold for headings and Satoshi for body and controls through [Fontshare's hosted CSS](https://www.fontshare.com/). The supplied local font packages are intentionally ignored by Git because their ITF Free Font License does not permit redistribution through a repository. A network connection to Fontshare is needed to load these faces; the UI falls back to a sans-serif font otherwise.
 
 ## Project structure
 
-- `src/`: React and TypeScript frontend
-- `backend/app/`: FastAPI routes, document processing, and local research services
-- `backend/scripts/`: local corpus setup utilities
-- `backend/data/`: local database, imported PDFs, and uploaded documents; excluded from Git
+```text
+src/                React routes, workspaces, and styles
+public/             Public images, video, and favicon
+backend/app/        FastAPI routes, SQLite storage, PDF processing, retrieval
+backend/scripts/    Optional local corpus seeding
+backend/data/       Local database and uploads (not committed)
+```
+
+For product flow details, see [public guidance](non-lawyer.md), [lawyer features](lawyer.md), and [the presentation workflow](workflow.md).
+
+## Deployment scope
+
+The included Vite build and `vercel.json` can host the frontend as a static site. Its persistent API features still need the separate FastAPI process and a secure deployment design. Do not expose the current backend or its local document store publicly without authentication, access control, retention rules, and legal review.

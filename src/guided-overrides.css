@@ -20,3 +20,12 @@
 .guided-triage-error{margin:12px 0 0;color:#a32929;font-size:12px;line-height:1.5}
 .guided-triage-result{scroll-margin-top:18px}
 .guided-triage-result:focus{outline:none}
+
+/* Source details must remain readable within either workspace theme. */
+.guided-result-grid>* , .guided-source-card, .guided-reading-draft, .guided-reading-point{min-width:0}
+.guided-reading-point{background:var(--g-surface);color:var(--g-ink);overflow-wrap:anywhere}
+.guided-reading-point :is(strong,blockquote,p){color:var(--g-ink);overflow-wrap:anywhere}
+.guided-reading-point a{display:inline-flex;max-width:100%;flex-wrap:wrap;overflow-wrap:anywhere;word-break:break-word}
+.guided-source-card :is(strong,p,small,a),.guided-case-detail :is(h3,p,small,a){overflow-wrap:anywhere;word-break:break-word}
+.guided-source-card small{display:block;margin:9px 0 11px;line-height:1.5}
+.guided-source-card a{display:inline-flex;max-width:100%;align-items:center;flex-wrap:wrap;gap:5px}
