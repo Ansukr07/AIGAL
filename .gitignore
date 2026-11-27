@@ -11,5 +11,14 @@ backend/data/
 backend/**/__pycache__/
 *.log
 
+# Python workspace and local-only databases
+.venv/
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.sqlite3
+*.sqlite3.chroma/
+
 public/Satoshi_Complete/
 public/CabinetGrotesk_Complete/

@@ -1,0 +1,30 @@
+[project]
+name = "legal-ai-agents"
+version = "0.1.0"
+description = "CrewAI lawyer-side teams for an Indian legal AI platform"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "crewai[litellm]>=1.15,<2.0",
+    "langgraph>=0.4,<3.0",
+    "pydantic>=2.7,<3.0",
+    "requests>=2.31",
+    "streamlit>=1.40,<2.0",
+    "truststore>=0.10",
+    "python-dotenv>=1.2",
+    "json-repair>=0.30",
+    "chromadb>=1.5,<2.0",
+    "sentence-transformers>=3.0,<6.0",
+]
+
+[project.optional-dependencies]
+dev = ["black>=25.0", "pytest>=8.0"]
+# Kept so `pip install .[vector]` from older instructions still resolves;
+# Chroma is now a core dependency because every chunk is embedded.
+vector = []
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

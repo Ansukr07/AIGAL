@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.env
+.venv/
+.pytest_cache/
+*.sqlite3
+*.sqlite3.chroma/
+*.log
+knowledge_base/**/*.pdf
+knowledge_base/00_governance/source_registry/download_report.json
+knowledge_base/00_governance/source_registry/ingestion_report.json

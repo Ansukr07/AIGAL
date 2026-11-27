@@ -69,6 +69,10 @@ backend/data/       Local database and uploads (not committed)
 
 For product flow details, see [public guidance](non-lawyer.md), [lawyer features](lawyer.md), and [the presentation workflow](workflow.md).
 
+## Agentic legal research module
+
+The separate CrewAI/LangGraph research implementation and its Streamlit lab are in [`Agentic/`](Agentic/README.md). It includes matter-scoped evidence storage, retrieval, reranking, and agent workflows. See its README for setup and local data handling.
+
 ## Deployment scope
 
 The included Vite build and `vercel.json` can host the frontend as a static site. Its persistent API features still need the separate FastAPI process and a secure deployment design. Do not expose the current backend or its local document store publicly without authentication, access control, retention rules, and legal review.
