@@ -128,6 +128,38 @@ Pick an agent from the sidebar dropdown (grouped **⚖️ Lawyer side / 🧰 Sha
 - **User side** — Intent Router, Guidance, Clarification, Matchmaking: shown with
   their build plans; not built yet.
 
+### Live court data for the Similar Case Agent
+
+`demo/ecourts_mcp_demo.py` runs the Similar Case Agent's retrieval step against
+live Indian court records through the eCourtsIndia MCP server
+(`https://mcp.ecourtsindia.com/mcp`): it briefs an anchor CNR, reads the statutes
+on the record, and searches decided cases citing the same provisions. Standard
+library only, so it needs no extra install; set a Partner API key first.
+
+```powershell
+$env:ECOURTS_MCP_TOKEN = "eci_live_..."   # https://ecourtsindia.com/dashboard/api/keys
+python demo/ecourts_mcp_demo.py tools     # free: list the server's 45 tools
+python demo/ecourts_mcp_demo.py similar --cnr KAHC020147022026 --since 2023-01-01
+```
+
+Every paid command prints its cost and asks first; `--dry-run` prints the exact
+request without spending, and `--yes` skips the prompt in scripts. Rates shown
+are base rates, so Pay-As-You-Go accounts see 3x. The token is read from the
+environment and never written to the repository. Retrieved court data is a
+source of record for the lawyer to verify, not an automated citation.
+
+The Streamlit Similar Case Agent exposes the same live source behind a **Live
+eCourtsIndia case law** toggle. Enter a CNR in **Anchor CNR (optional)** to brief
+that case — parties, statutes on the record, hearings and order index — and use
+the fact-pattern box as the subject terms for the similarity search; with no
+subject terms it falls back to the brief's own fields. **Include final hearings
+and orders** fetches each match's hearing history and order index with
+`get_case_brief`; **Fetch final order PDF** calls `get_order_markdown` with
+`includePdf: true` and returns a 24-hour link to the signed true copy. The server
+also checks whether the PDF's internal date matches the order index — court
+portals reuse `order-N.pdf` names — and the UI shows that verdict instead of
+hiding it.
+
 The application contains no mock facts, prompts, or output. The checked-in legal
 corpus is indexed in the shared registry; every agent grounds its claims in that
 registry (`source_id` + exact span). Set `GROQ_API_KEY` in `.env` to run the CrewAI

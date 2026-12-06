@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import date
 from pathlib import Path
 from uuid import uuid4
@@ -356,49 +357,298 @@ def page_strategy() -> None:
         _pool_claims([c.model_dump() for c in output.claims], output.strategy_report)
 
 
+def _render_case_card(
+    record: dict,
+    provider,
+    *,
+    label: str = "",
+    expanded: bool = False,
+) -> None:
+    """One case: hearing metrics, hearing table, order index, PDF button."""
+    subtitle = " · ".join(part for part in (record["court"], record["status"]) if part)
+    heading = f"{label}{record['cnr']}" + (f" — {subtitle}" if subtitle else "")
+    with st.expander(heading, expanded=expanded):
+        if record.get("title"):
+            st.caption(record["title"])
+        if record.get("case_label") or record.get("acts"):
+            st.caption(
+                " · ".join(
+                    part
+                    for part in (record.get("case_label"), record.get("acts"))
+                    if part
+                )
+            )
+        first = record["first_hearing"] or (
+            record["hearings"][0]["date"] if record["hearings"] else ""
+        )
+        cols = st.columns(3)
+        cols[0].metric("First hearing", first or "—")
+        cols[1].metric(
+            "Final hearing",
+            record["last_hearing"] or record["decision_date"] or "—",
+        )
+        cols[2].metric("Decision", record["decision_date"] or "—")
+        if record["next_hearing"] and record["status"].upper() != "DISPOSED":
+            st.caption(f"Next hearing listed: {record['next_hearing']}")
+        st.markdown(f"**Hearings ({len(record['hearings'])})**")
+        if record["hearings"]:
+            st.dataframe(
+                pd.DataFrame(record["hearings"][-10:]),
+                use_container_width=True,
+                hide_index=True,
+            )
+        else:
+            st.caption("No hearing entries in the record.")
+        st.markdown(f"**Orders ({len(record['orders'])})**")
+        if record["orders"]:
+            st.dataframe(
+                pd.DataFrame(record["orders"]),
+                use_container_width=True,
+                hide_index=True,
+            )
+            _order_pdf_button(record, provider)
+        else:
+            st.caption("No orders on the record.")
+
+
+def _order_pdf_button(record: dict, provider) -> None:
+    """Fetch the latest order's signed PDF link (paid, 24-hour link)."""
+    order = record["orders"][0]
+    key = f"similar_order::{record['cnr']}::{order['file']}"
+    if st.button(
+        f"📄 Fetch {order['type'].lower()} PDF — {order['date']} ({order['file']})",
+        key=f"similar_order_btn::{record['cnr']}::{order['file']}",
+        help="Calls get_order_markdown with includePdf: one paid call, 24-hour link.",
+    ):
+        if provider is None:
+            st.error("Live eCourtsIndia source is not available for this result.")
+            return
+        with st.spinner("Fetching order text and signed PDF link…"):
+            try:
+                st.session_state[key] = provider.fetch_order(
+                    record["cnr"], order["file"]
+                )
+            except Exception as error:  # noqa: BLE001 - surfaced in the demo UI
+                st.error(f"Order fetch failed: {type(error).__name__}: {error}")
+                return
+    if not st.session_state.get(key):
+        st.caption(
+            "One paid call per order (Rs 1.75 base / 5.25 Pay-As-You-Go). "
+            "The signed-PDF link works for 24 hours."
+        )
+
+
+def _show_fetched_orders(records: list[dict]) -> None:
+    """Render fetched order links below the cards, outside collapsed expanders."""
+    for record in records:
+        if not record["orders"]:
+            continue
+        order = record["orders"][0]
+        fetched = st.session_state.get(f"similar_order::{record['cnr']}::{order['file']}")
+        if not fetched:
+            continue
+        st.markdown(f"**{record['cnr']} — {order['type']} {order['date']}**")
+        if fetched["wrong_document"]:
+            st.warning(fetched["notice"])
+        elif fetched["date_verified"]:
+            st.success("Order date verified against the order index.")
+        if fetched["pdf_url"]:
+            st.link_button("Open signed PDF (24-hour link)", fetched["pdf_url"])
+        else:
+            st.caption("No PDF link was returned; the court portal may not serve this order.")
+        if fetched["markdown"]:
+            text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", fetched["markdown"])
+            with st.expander("Order text (extracted from the PDF)"):
+                st.markdown(text[:12000])
+
+
 def page_similar_cases() -> None:
     st.header("⚖️ Similar Case Agent — LangGraph node")
-    st.caption("Fact pattern → hybrid search → rerank → compare. KB only, rank + reason.")
-    facts = st.text_area("Fact pattern", "")
+    st.caption("Fact pattern or anchor CNR → live search → rerank → compare. Rank + reason, source-attributed.")
+    anchor_cnr = st.text_input(
+        "Anchor CNR (optional)",
+        "",
+        help=(
+            "Brief this case and show its hearings and orders, then search "
+            "decided cases. Adds one case-brief call (Rs 0.50 base / 1.50 "
+            "Pay-As-You-Go), cached for this session."
+        ),
+    )
+    facts = st.text_area(
+        "Fact pattern or subject terms",
+        "",
+        help="With an anchor CNR, these terms drive the similarity search.",
+    )
     c1, c2 = st.columns(2)
     jurisdiction = c1.text_input("Jurisdiction filter (optional)", "")
     domain = c2.text_input("Domain filter (optional)", "")
+
+    use_live = False
+    include_records = False
+    if os.environ.get("ECOURTS_MCP_TOKEN", "").strip():
+        use_live = st.toggle(
+            "Live eCourtsIndia case law",
+            value=False,
+            help=(
+                "Search decided High Court and Supreme Court cases over MCP. "
+                "Each run is one paid search (Rs 0.20 base, 3x on Pay-As-You-Go)."
+            ),
+        )
+        if use_live:
+            st.caption(
+                "Source: live eCourtsIndia. Jurisdiction accepts SC, HC, DC or "
+                "TRIBUNAL; any other value falls back to HC,SC."
+            )
+            include_records = st.toggle(
+                "Include final hearings and orders",
+                value=True,
+                help=(
+                    "Fetch the hearing history and order index for the top 3 "
+                    "matches. Adds one case-brief call per match "
+                    "(Rs 0.50 base, 1.50 Pay-As-You-Go)."
+                ),
+            )
+    else:
+        st.caption(
+            "Local KB only: it holds statutes and rules, so it has no case law "
+            "to match. Set ECOURTS_MCP_TOKEN in .env to search live court data."
+        )
+
     _matter_status()
-    if st.button("▶ Find similar cases", type="primary", disabled=not facts.strip()):
+    if st.button(
+        "▶ Find similar cases",
+        type="primary",
+        disabled=not (facts.strip() or anchor_cnr.strip()),
+    ):
         from legal_ai_agents.lawyer_side.graph.nodes.similar_cases import SimilarCaseAgent
 
+        if use_live:
+            from legal_ai_agents.shared.ecourts_mcp import (
+                EcourtsCaseProvider,
+                EcourtsError,
+            )
+
+            try:
+                provider = EcourtsCaseProvider()
+            except EcourtsError as error:
+                st.error(f"Live source unavailable: {error}")
+                return
+        else:
+            provider = get_kb()
+
+        anchor = None
+        query = facts.strip()
+        anchor_cnr = anchor_cnr.strip().upper()
+        if anchor_cnr:
+            if not use_live:
+                st.error("An anchor CNR needs the live eCourtsIndia source; enable it above.")
+                return
+            cache_key = f"similar_anchor::{anchor_cnr}"
+            anchor = st.session_state.get(cache_key)
+            if anchor is None:
+                with st.spinner(f"Briefing {anchor_cnr}…"):
+                    try:
+                        anchor = provider.brief_case(anchor_cnr)
+                    except EcourtsError as error:
+                        st.error(f"Anchor brief failed: {error}")
+                        return
+                st.session_state[cache_key] = anchor
+            if not query:
+                query = str(anchor.get("search_text") or "").strip()
+        if not query:
+            st.error("Enter a fact pattern or subject terms to search on.")
+            return
+
         try:
-            matter_context, matter_hits = _matter_context(facts)
+            matter_context, matter_hits = _matter_context(query)
         except Exception as error:  # noqa: BLE001 - don't run without selected matter context
             st.error(f"Matter retrieval failed; agent run stopped: {type(error).__name__}: {error}")
             return
-        agent = SimilarCaseAgent(get_kb(), get_llm())
+
+        agent = SimilarCaseAgent(provider, get_llm())
         with st.spinner("Extracting pattern, searching and comparing…"):
             result = agent({
-                "facts": facts,
+                "facts": query,
                 "matter_context": matter_context or "",
                 "jurisdiction": jurisdiction or None,
                 "domain": domain or None,
             })
-        _show_matter_hits(matter_hits)
         matches = result.get("worker_output", {}).get("matches", [])
-        if not matches:
-            st.warning("No similar cases in the KB (or empty result: 'insufficient sources').")
-        else:
-            rows = [
-                {
-                    "source_id": m["source_id"],
-                    "similarity": m["similarity"],
-                    "supports_or_hurts": m.get("supports_or_hurts", ""),
-                    "matched_facts": "; ".join(m.get("matched_facts", []))[:100],
-                    "differing_facts": "; ".join(m.get("differing_facts", []))[:100],
-                    "relevance_note": m.get("relevance_note", "")[:140],
-                }
-                for m in matches
-            ]
-            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
-        _show_claims(result.get("claims", []))
-        _pool_claims(result.get("claims", []), json.dumps(matches, indent=2)[:4000])
+        records: dict = {}
+        if use_live and include_records and matches:
+            with st.spinner("Fetching final hearings and orders…"):
+                records = provider.load_records(
+                    [m["source_id"] for m in matches], limit=3
+                )
+        st.session_state["similar_run"] = {
+            "live": use_live,
+            "matches": matches,
+            "records": records,
+            "anchor": anchor,
+            "query": query,
+            "claims": result.get("claims", []),
+            "matter_hits": matter_hits,
+            "provider": provider if use_live else None,
+            "error": getattr(provider, "last_error", None),
+            "total": getattr(provider, "last_total", None),
+            "detail_errors": list(getattr(provider, "last_detail_errors", []) or []),
+        }
+
+    # Render from session state so the paid order buttons survive their rerun.
+    run = st.session_state.get("similar_run")
+    if run is None:
+        return
+
+    _show_matter_hits(run["matter_hits"])
+    anchor = run.get("anchor")
+    if anchor:
+        _render_case_card(anchor, run["provider"], label="Anchor case: ", expanded=True)
+        st.caption(f"Similarity query: {run['query'][:300]}")
+
+    matches = run["matches"]
+    if run["live"] and run["error"]:
+        st.error(f"eCourts search failed: {run['error']}")
+    elif run["live"] and not matches:
+        st.info(
+            "eCourts returned no decided cases for this text "
+            f"(total hits: {run['total']}). "
+            "Try a shorter fact pattern or set Jurisdiction to HC."
+        )
+    elif not matches:
+        st.warning("No similar cases in the KB (or empty result: 'insufficient sources').")
+    else:
+        rows = [
+            {
+                "source_id": m["source_id"],
+                "similarity": m["similarity"],
+                "supports_or_hurts": m.get("supports_or_hurts", ""),
+                "matched_facts": "; ".join(m.get("matched_facts", []))[:100],
+                "differing_facts": "; ".join(m.get("differing_facts", []))[:100],
+                "relevance_note": m.get("relevance_note", "")[:140],
+            }
+            for m in matches
+        ]
+        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+
+        records = run["records"]
+        if records:
+            st.markdown("**Similar cases — final hearings and orders**")
+            for match in matches:
+                record = records.get(match["source_id"])
+                if not record:
+                    continue
+                _render_case_card(record, run["provider"])
+            if run["detail_errors"]:
+                st.caption(
+                    "Some case details could not be fetched: "
+                    + "; ".join(run["detail_errors"])
+                )
+    order_records = ([anchor] if anchor else []) + list(
+        (run.get("records") or {}).values()
+    )
+    _show_fetched_orders(order_records)
+    _show_claims(run["claims"])
+    _pool_claims(run["claims"], json.dumps(matches, indent=2)[:4000])
 
 
 def page_verification() -> None:
