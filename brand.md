@@ -22,7 +22,7 @@ Keep green out of the chat page and do not use it as a brand color. Reserve indi
 
 ## Brand mark
 
-Use the text name “AIGAL” until an official logo asset is supplied. Do not invent a symbol, monogram, or AI mascot and present it as the AIGAL logo.
+The official AIGAL logo is the negative-space “A” mark. Use the supplied files in public/: logo.svg and logo.png (1024px) for general use, logo-512.png for smaller placements, apple-touch-icon.png for iOS home screens, and favicon.svg, favicon.ico, favicon-32.png and favicon-64.png for browser icons. Use the supplied assets as they are. Do not redraw, recolor, or add an AI mascot or monogram.
 
 ## Interface rules
 
