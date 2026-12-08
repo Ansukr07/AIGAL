@@ -1,0 +1,20 @@
+[
+  {"title": "The Consumer Protection Act, 2019", "kind": "statute", "court": "Ministry of Consumer Affairs, Government of India", "citation": "Act No. 35 of 2019", "date": "2019-08-09",
+   "url": "https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf", "sha256": "0ae7f82ab5b77d50087cd4cd2dd2dbc12755c0bdb31371fdefd042b020d50756"},
+  {"title": "The Consumer Protection (Consumer Disputes Redressal Commissions) Rules, 2020 and General Rules", "kind": "statute", "court": "Ministry of Consumer Affairs, Government of India", "citation": "Consumer Disputes Redressal Commissions Rules, 2020",
+   "url": "https://consumeraffairs.gov.in/public/upload/files/Consumer%20Commission%20Rules%20%26%20General%20Rules_1732703661.pdf", "sha256": "65b360f6a62bb219ad35742adc48ee669ecda1dd3e28de7cd05f309f9f6f39da"},
+  {"title": "Consumer Protection (Consumer Commission Procedure) Regulations, 2020", "kind": "statute", "court": "Ministry of Consumer Affairs, Government of India", "citation": "Consumer Commission Procedure Regulations, 2020",
+   "url": "https://consumeraffairs.gov.in/public/upload/files/220667_1732707483.pdf", "sha256": "07eb8fd33f2b165e9d768476f30641dda84590546206c9c1a426ca00a6467a89"},
+  {"title": "Consumer Protection (E-Commerce) Rules, 2020", "kind": "statute", "court": "Ministry of Consumer Affairs, Government of India", "citation": "Consumer Protection (E-Commerce) Rules, 2020",
+   "url": "https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf", "sha256": "3012b37f6f6dba2d29523abf10f43fbb3a503768e578ef0fa02e4b9e4593bd0c"},
+  {"title": "The Consumer Protection (Mediation) Rules, 2020", "kind": "statute", "court": "Ministry of Consumer Affairs, Government of India", "citation": "G.S.R. 450(E) Mediation Rules, 2020",
+   "url": "https://consumeraffairs.gov.in/public/upload/files/Mediation%20Rules_1732703912.pdf", "sha256": "03e1a2b838afd37f1df5cec8cb10bed9256cb3bb8e9509fd7328c15ce089ae48"},
+  {"title": "Guidelines for Prevention and Regulation of Dark Patterns, 2023", "kind": "statute", "court": "Central Consumer Protection Authority", "citation": "Dark Patterns Guidelines, 2023",
+   "url": "https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf", "sha256": "5961a07f1bc0778ee362165b262cd29cd99291ac76bd8b79bb2fa2bd50aa0472"},
+  {"title": "Neena Aneja & Anr. v. Jai Prakash Associates Ltd.", "kind": "case", "court": "Supreme Court of India", "citation": "Civil Appeal Nos. 3766-3767 of 2020", "date": "2021-03-16",
+   "url": "https://api.sci.gov.in/supremecourt/2020/24527/24527_2020_36_1501_26993_Judgement_16-Mar-2021.pdf", "sha256": "349e8207ac550d08c21104d8f652be094cbf7c5542052843ef8870443bc777b9"},
+  {"title": "Digest of Key Consumer Law Decisions (secondary summary, published by the Ministry)", "kind": "case", "court": "Ministry of Consumer Affairs, Government of India", "citation": "E-digest of Judgments",
+   "url": "https://consumeraffairs.gov.in/public/upload/files/E-digest%20of%20Judgments_1767084682.pdf", "sha256": "f4c6b40ddb87907cb5e72cf9b8554e1a29e67683f444e11da8633f540431e730"},
+  {"title": "Compendium of National Commission Judgements (2014, under the 1986 Act; secondary summary)", "kind": "case", "court": "NCDRC judgements summarised by TN Dr. Ambedkar Law University", "citation": "Compendium of NCDRC Judgements 2014",
+   "url": "https://consumeraffairs.gov.in/public/upload/admin/cmsfiles/menus/Compendium_of_National_Commission_Judgements_on_Consumer_Protection_Act,_1986menu.pdf", "sha256": "7d0c75387c3a174e0ca7733909d3ac631530e72340432f4bf9c7336545070555"}
+]

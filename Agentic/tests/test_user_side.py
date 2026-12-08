@@ -76,3 +76,17 @@ def test_handle_message_paths():
     assert out["intent"] == "guidance" and out["guidance"].steps
     out = handle_message("find me a lawyer for a refund case", profiles=PROFILES, city="Bengaluru")
     assert out["matches"][0].profile.name == "A"
+
+
+def test_hindi_and_kannada_routing():
+    assert suggest_topic("मेरे मकान मालिक ने किराया नहीं लौटाया") == "property"
+    assert suggest_topic("ನನ್ನ ಸಂಬಳ ಕೊಟ್ಟಿಲ್ಲ") == "employment"
+    assert suggest_topic("दुकानदार ने रिफंड नहीं दिया") == "consumer"
+    assert route("मुझे रिफंड चाहिए").intent == "guidance"
+
+
+def test_guide_says_english_only_for_hindi_and_kannada():
+    for text in ("रिफंड नहीं मिला", "ಮರುಪಾವತಿ ಸಿಗಲಿಲ್ಲ"):
+        g = guide(text, "consumer")
+        assert g.summary.startswith("Legal sources are searchable in English only for now.")
+    assert "English only" not in guide("phone refund refused", "consumer").summary

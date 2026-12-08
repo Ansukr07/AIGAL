@@ -8,6 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from .intent import is_english_only_gap
+
 DISCLAIMER = ("AIGAL does not give verified legal advice. Check every excerpt against its original "
               "and current law, and speak to a qualified lawyer.")
 STEPS = [
@@ -43,16 +45,18 @@ def _chunk_to_source(chunk: Any) -> dict[str, Any]:
 
 def guide(question: str, topic: str = "other", provider: Any = None, top_k: int = 4) -> Guidance:
     """``provider`` is any object with ``hybrid_search(query, top_k=...)`` (e.g. SourceProvider)."""
+    note = ("Legal sources are searchable in English only for now. Try the same question in English. "
+            if is_english_only_gap(question) else "")
     steps = STEPS[:1] + TOPIC_STEPS.get(topic, []) + STEPS[1:]
     chunks = []
     if provider is not None and question.strip():
         chunks = list(provider.hybrid_search(question, top_k=top_k))
     if chunks:
         return Guidance(
-            "The local index found passages that may relate to your question. Check each excerpt "
+            note + "The local index found passages that may relate to your question. Check each excerpt "
             "against its original and current law before drawing a conclusion.",
             steps, [_chunk_to_source(c) for c in chunks], "Primary-source excerpts need review")
     return Guidance(
-        "We can help you organize this question, but cannot yet explain your legal rights or give "
+        note + "We can help you organize this question, but cannot yet explain your legal rights or give "
         "an answer. Legal sources and a qualified professional are needed to assess your situation.",
         steps)

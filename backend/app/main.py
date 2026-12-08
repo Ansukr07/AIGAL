@@ -1,9 +1,12 @@
 """Local prototype API with optional consent-gated OpenAI helpers and an unverified corpus."""
+import importlib.util
 import json
 import logging
 import os
 import re
 import sqlite3
+import sys
+from dataclasses import asdict
 from datetime import date, datetime, timezone
 from io import BytesIO
 from pathlib import Path
@@ -19,7 +22,7 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 from openai import OpenAI, OpenAIError, RateLimitError
-from . import corpus
+from . import corpus, ocr
 
 ROOT = Path(__file__).resolve().parents[1] / 'data'
 ROOT.mkdir(exist_ok=True)
@@ -48,11 +51,19 @@ def db():
     connection.row_factory = sqlite3.Row
     return connection
 
+def ensure_document_columns(connection):
+    """Older databases lack documents.matter_id; add it once."""
+    columns = [row[1] for row in connection.execute('PRAGMA table_info(documents)')]
+    if 'matter_id' not in columns:
+        connection.execute('ALTER TABLE documents ADD COLUMN matter_id TEXT')
+
+
 with db() as connection:
     connection.execute('CREATE TABLE IF NOT EXISTS matters (id TEXT PRIMARY KEY, title TEXT, client TEXT, domain TEXT, status TEXT)')
     connection.execute('CREATE TABLE IF NOT EXISTS documents (id TEXT PRIMARY KEY, name TEXT, size INTEGER)')
     connection.execute('CREATE TABLE IF NOT EXISTS research (id TEXT PRIMARY KEY, query TEXT, result TEXT)')
     connection.execute('CREATE TABLE IF NOT EXISTS saved_sources (id TEXT PRIMARY KEY, result TEXT NOT NULL)')
+    ensure_document_columns(connection)
     corpus.ensure_schema(connection)
 
 class Matter(BaseModel):
@@ -188,9 +199,14 @@ def document_preview(content: bytes, suffix: str) -> str | None:
                 if sum(len(part) for part in parts) >= 10000:
                     break
             text = '\n'.join(part.strip() for part in parts if part.strip())[:10000]
+            if not text:  # no text layer: optional OCR, skipped quietly when Tesseract is missing
+                text = '\n'.join(page_text for _, page_text in ocr.ocr_pdf_pages(content, 3))[:10000]
             return text or None
         except (PdfReadError, ValueError, TypeError, OSError, KeyError):
             return None
+    if suffix in {'.png', '.jpg', '.jpeg'}:
+        text = ocr.ocr_image(content)
+        return text[:10000] if text else None
     if suffix != '.docx':
         return None
     try:
@@ -212,7 +228,7 @@ SEARCH_STOP_WORDS = {'about', 'after', 'against', 'and', 'are', 'can', 'case', '
 
 def local_source_matches(query: str, sources: list[dict], limit: int = 8) -> list[dict]:
     """Rank lawyer-entered library metadata by words and citation text, without claiming legal relevance."""
-    words = {word for word in re.findall(r'[a-z0-9]+', query.lower()) if len(word) > 2 and word not in SEARCH_STOP_WORDS}
+    words = {word for word in re.findall(r'(?:[^\W_]|[\u0900-\u0D7F])+', query.lower()) if len(word) > 2 and word not in SEARCH_STOP_WORDS}
     if not words:
         return []
     scored = []
@@ -220,9 +236,9 @@ def local_source_matches(query: str, sources: list[dict], limit: int = 8) -> lis
         title = str(source.get('title', '')).lower()
         citation = str(source.get('citation', '')).lower()
         details = ' '.join(str(source.get(field, '')) for field in ('facts', 'issues', 'holding', 'ratio', 'summary')).lower()
-        title_hits = sum(word in re.findall(r'[a-z0-9]+', title) for word in words)
-        citation_hits = sum(word in re.findall(r'[a-z0-9]+', citation) for word in words)
-        detail_hits = sum(word in re.findall(r'[a-z0-9]+', details) for word in words)
+        title_hits = sum(word in re.findall(r'(?:[^\W_]|[\u0900-\u0D7F])+', title) for word in words)
+        citation_hits = sum(word in re.findall(r'(?:[^\W_]|[\u0900-\u0D7F])+', citation) for word in words)
+        detail_hits = sum(word in re.findall(r'(?:[^\W_]|[\u0900-\u0D7F])+', details) for word in words)
         score = title_hits * 3 + citation_hits * 4 + detail_hits
         if score >= 2:
             scored.append((score, source))
@@ -244,9 +260,33 @@ def create_matter(matter: Matter):
         connection.execute('INSERT INTO matters VALUES (:id,:title,:client,:domain,:status)', item)
     return item
 
+class MatterUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    client: str | None = Field(default=None, min_length=1, max_length=200)
+    status: Literal['Active', 'In review', 'Closed'] | None = None
+
+
+class MatterLink(BaseModel):
+    matterId: UUID | None = None
+
+
+@app.patch('/api/matters/{matter_id}')
+def update_matter(matter_id: UUID, update: MatterUpdate):
+    changes = {key: value.strip() if isinstance(value, str) else value for key, value in update.model_dump().items() if value is not None}
+    if not changes or any(value == '' for value in changes.values()):
+        raise HTTPException(422, 'Send at least one non-empty field to change.')
+    with db() as connection:
+        if connection.execute('SELECT 1 FROM matters WHERE id = ?', (str(matter_id),)).fetchone() is None:
+            raise HTTPException(404, 'Matter not found')
+        for column, value in changes.items():
+            connection.execute(f'UPDATE matters SET {column} = ? WHERE id = ?', (value, str(matter_id)))  # column names come from the model above
+        return dict(connection.execute('SELECT * FROM matters WHERE id = ?', (str(matter_id),)).fetchone())
+
+
 @app.get('/api/documents')
 def documents():
     with db() as connection:
+        ensure_document_columns(connection)
         return [dict(row) for row in connection.execute('SELECT * FROM documents ORDER BY rowid DESC')]
 
 @app.post('/api/documents', status_code=201)
@@ -260,7 +300,8 @@ async def upload(file: UploadFile):
     item = {'id': str(uuid4()), 'name': Path(file.filename or 'document').name, 'size': len(content)}
     (ROOT / item['id']).write_bytes(content)
     with db() as connection:
-        connection.execute('INSERT INTO documents VALUES (:id,:name,:size)', item)
+        ensure_document_columns(connection)
+        connection.execute('INSERT INTO documents (id, name, size) VALUES (:id,:name,:size)', item)
     return {**item, 'preview': document_preview(content, suffix)}
 
 
@@ -270,6 +311,17 @@ def stored_document(document_id: UUID):
     if row is None or not (ROOT / str(document_id)).is_file():
         raise HTTPException(404, 'Document not found')
     return dict(row)
+
+
+@app.put('/api/documents/{document_id}/matter')
+def link_document(document_id: UUID, link: MatterLink):
+    stored_document(document_id)
+    with db() as connection:
+        ensure_document_columns(connection)
+        if link.matterId is not None and connection.execute('SELECT 1 FROM matters WHERE id = ?', (str(link.matterId),)).fetchone() is None:
+            raise HTTPException(404, 'Matter not found')
+        connection.execute('UPDATE documents SET matter_id = ? WHERE id = ?', (str(link.matterId) if link.matterId else None, str(document_id)))
+        return dict(connection.execute('SELECT * FROM documents WHERE id = ?', (str(document_id),)).fetchone())
 
 
 @app.get('/api/documents/{document_id}/preview')
@@ -355,6 +407,15 @@ def embed_next(request: EmbeddingRequest):
     return {**status, 'processed': len(vectors), 'complete': status['indexedPages'] >= status['totalPages']}
 
 
+OFFICIAL_HOSTS = ('indiacode.nic.in', 'sci.gov.in', 'delhihighcourt.nic.in', 'consumeraffairs.nic.in', 'consumeraffairs.gov.in', 'legislative.gov.in')
+
+
+def is_official_source_url(url: str) -> bool:
+    parsed = urlparse(url)
+    host = (parsed.hostname or '').lower()
+    return parsed.scheme == 'https' and any(host == allowed or host.endswith('.' + allowed) for allowed in OFFICIAL_HOSTS)
+
+
 @app.post('/api/corpus/import', status_code=201)
 async def import_corpus_pdf(
     file: UploadFile = File(...), title: str = Form(...), kind: str = Form(...),
@@ -366,9 +427,7 @@ async def import_corpus_pdf(
     if any(len(value) > limit for value, limit in ((title, 200), (court, 120), (citation, 120), (url, 2000))):
         raise HTTPException(422, 'Source details exceed the allowed length.')
     parsed = urlparse(url)
-    hosts = ('indiacode.nic.in', 'sci.gov.in', 'delhihighcourt.nic.in', 'consumeraffairs.nic.in', 'consumeraffairs.gov.in', 'legislative.gov.in')
-    host = (parsed.hostname or '').lower()
-    if parsed.scheme != 'https' or not any(host == allowed or host.endswith('.' + allowed) for allowed in hosts):
+    if not is_official_source_url(url):
         raise HTTPException(422, 'Use an HTTPS link on an official India Code, court, or government source site.')
     if date_value:
         try:
@@ -379,7 +438,7 @@ async def import_corpus_pdf(
     if len(content) > 20 * 1024 * 1024:
         raise HTTPException(413, 'Maximum source PDF size is 20 MB.')
     try:
-        page_count, pages = corpus.extract_pages(content)
+        page_count, pages, used_ocr = corpus.extract_pages_info(content)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     item = {
@@ -396,7 +455,7 @@ async def import_corpus_pdf(
             VALUES (:id,:kind,:title,:court,:citation,:url,:date,:sha256,:page_count,:indexed_pages,:imported_at)''', item)
         connection.executemany('INSERT INTO corpus_fts (document_id,title,citation,body,page_no) VALUES (?,?,?,?,?)',
                                [(item['id'], title, citation, text, number) for number, text in pages])
-    return item
+    return {**item, 'ocr': used_ocr, 'ocrNote': 'Text was read by OCR and may contain errors; check the original.' if used_ocr else ''}
 
 
 @app.post('/api/corpus/{document_id}/case-reading')
@@ -474,6 +533,8 @@ def research(request: Query):
         summary = ('The local PDF index found passages that may relate to your question. Check each excerpt against its original and current law before drawing a conclusion.' if public else 'The local PDF index found passages for source review. Their authenticity, relevance, and current legal status have not been verified.')
     else:
         summary = ('We can help you organize this question, but cannot yet explain your legal rights or give an answer. Legal sources and a qualified professional are needed to assess your situation.' if public else 'This is a research planning preview, not a legal answer. A verified knowledge base and citation checks are required before substantive findings can be generated.')
+    if not primary_matches and any(ch.isalpha() and ord(ch) > 0x24F for ch in request.query):
+        summary = 'Legal sources are searchable in English only for now. Try the same question in English. ' + summary
     return {'id': str(uuid4()), 'query': request.query, 'demo': True, 'retrievalMode': retrieval_mode,
             'summary': summary,
             'steps': (['Write down what happened and when.', 'Keep any agreements, notices, receipts, and messages together.', 'Check whether a notice, hearing, or deadline needs prompt attention.', 'Prepare specific questions for a qualified lawyer.'] if public else ['Confirm the facts, relevant dates, and jurisdiction.', 'Retrieve applicable statute provisions from the approved knowledge base.', 'Find relevant judgments and verify source citations.', 'Prepare a source-grounded memo for lawyer review.']),
@@ -685,3 +746,147 @@ def save_source(source: SavedSourceInput):
     with db() as connection:
         connection.execute('INSERT INTO saved_sources VALUES (?,?)', (item['id'], json.dumps(item)))
     return item
+
+
+
+# ---- User-side agents (Intent Router, Clarification, Guidance, Matchmaking) ----
+USER_SIDE_DIR = Path(__file__).resolve().parents[2] / 'Agentic' / 'legal_ai_agents' / 'user_side'
+
+
+def load_user_side():
+    """Load the deterministic user-side agents without importing the CrewAI/LangGraph package."""
+    if 'aigal_user_side' in sys.modules:
+        return sys.modules['aigal_user_side']
+    init = USER_SIDE_DIR / '__init__.py'
+    if not init.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location('aigal_user_side', init, submodule_search_locations=[str(USER_SIDE_DIR)])
+    module = importlib.util.module_from_spec(spec)
+    sys.modules['aigal_user_side'] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+class GuideRequest(BaseModel):
+    message: str = Field(min_length=5, max_length=5000)
+    city: str = Field(default='', max_length=80)
+
+
+class CorpusChunk:
+    """Adapts a corpus search hit to the shape the Guidance agent expects."""
+    def __init__(self, hit: dict):
+        self.source_id, self.citation, self.text = hit['id'], hit['citation'], hit.get('summary', '')
+
+
+class CorpusProvider:
+    def hybrid_search(self, query: str, top_k: int = 4):
+        with db() as connection:
+            hits, _ = corpus.hybrid_search(connection, query, None, 'text-embedding-3-small', top_k)
+        return [CorpusChunk(hit) for hit in hits]
+
+
+# Same illustrative profiles the Find a lawyer screen shows. They are samples, not verified advocates.
+SAMPLE_PROFILES = [
+    ('Rhea Kapoor', ['consumer'], 12), ('Aditya Menon', ['consumer', 'insurance'], 9),
+    ('Nandita Sen', ['property', 'consumer'], 15),
+]
+
+
+@app.post('/api/guide')
+def guide_user(request: GuideRequest):
+    agents = load_user_side()
+    if agents is None:
+        raise HTTPException(503, 'User-side agents are not available in this checkout.')
+    profiles = [agents.LawyerProfile(name, areas, 'Delhi', ['english', 'hindi'], years, False)
+                for name, areas, years in SAMPLE_PROFILES]
+    result = agents.handle_message(request.message, CorpusProvider(), profiles, request.city)
+    if 'matches' not in result:
+        result['matches'] = agents.match(result['topic'], profiles, request.city)
+    out = {key: (asdict(value) if hasattr(value, '__dataclass_fields__') else value)
+           for key, value in result.items() if key != 'matches'}
+    if 'matches' in result:
+        out['matches'] = [asdict(item) for item in result['matches']]
+    out['sample'] = True
+    return out
+
+
+# ---- Lawyer workspace: profile/settings and consented leads (local, unverified) ----
+LEAD_STATUSES = ('New', 'Contacted', 'Closed')
+PROFILE_DEFAULTS = {'name': 'Ananya Sharma', 'firm': 'Sharma & Associates', 'practice_area': 'Consumer protection', 'jurisdiction': 'India'}
+
+
+def ensure_workspace_tables(connection):
+    connection.execute('CREATE TABLE IF NOT EXISTS profile (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT, firm TEXT, practice_area TEXT, jurisdiction TEXT)')
+    connection.execute('CREATE TABLE IF NOT EXISTS leads (id TEXT PRIMARY KEY, topic TEXT, summary TEXT, lawyer TEXT, status TEXT, created_at TEXT)')
+
+
+class ProfileIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    firm: str = Field(min_length=1, max_length=120)
+    practice_area: str = Field(min_length=1, max_length=120)
+    jurisdiction: str = Field(min_length=1, max_length=120)
+
+
+class LeadIn(BaseModel):
+    topic: str = Field(default='other', max_length=40)
+    summary: str = Field(min_length=10, max_length=2000)
+    lawyer: str = Field(default='', max_length=120)
+    consent: bool = False
+
+
+class LeadStatus(BaseModel):
+    status: Literal['New', 'Contacted', 'Closed']
+
+
+def read_profile(connection):
+    row = connection.execute('SELECT name, firm, practice_area, jurisdiction FROM profile WHERE id = 1').fetchone()
+    return {**(dict(row) if row else PROFILE_DEFAULTS), 'verified': False}
+
+
+@app.get('/api/profile')
+def get_profile():
+    with db() as connection:
+        ensure_workspace_tables(connection)
+        return read_profile(connection)
+
+
+@app.put('/api/profile')
+def put_profile(profile: ProfileIn):
+    values = {key: value.strip() for key, value in profile.model_dump().items()}
+    if not all(values.values()):
+        raise HTTPException(422, 'Fill in every profile field.')
+    with db() as connection:
+        ensure_workspace_tables(connection)
+        connection.execute('INSERT OR REPLACE INTO profile (id, name, firm, practice_area, jurisdiction) VALUES (1, :name, :firm, :practice_area, :jurisdiction)', values)
+        return read_profile(connection)
+
+
+@app.get('/api/leads')
+def list_leads():
+    with db() as connection:
+        ensure_workspace_tables(connection)
+        return [dict(row) for row in connection.execute('SELECT * FROM leads ORDER BY rowid DESC')]
+
+
+@app.post('/api/leads', status_code=201)
+def create_lead(lead: LeadIn):
+    if not lead.consent:
+        raise HTTPException(403, 'Confirm you agree to share this summary with the lawyer workspace.')
+    item = {'id': str(uuid4()), 'topic': lead.topic.strip() or 'other', 'summary': lead.summary.strip(),
+            'lawyer': lead.lawyer.strip(), 'status': 'New', 'created_at': datetime.now(timezone.utc).isoformat()}
+    if len(item['summary']) < 10:
+        raise HTTPException(422, 'Describe the situation in at least ten characters.')
+    with db() as connection:
+        ensure_workspace_tables(connection)
+        connection.execute('INSERT INTO leads VALUES (:id,:topic,:summary,:lawyer,:status,:created_at)', item)
+    return item
+
+
+@app.patch('/api/leads/{lead_id}')
+def update_lead(lead_id: UUID, body: LeadStatus):
+    with db() as connection:
+        ensure_workspace_tables(connection)
+        cursor = connection.execute('UPDATE leads SET status = ? WHERE id = ?', (body.status, str(lead_id)))
+        if cursor.rowcount == 0:
+            raise HTTPException(404, 'Lead not found')
+        return dict(connection.execute('SELECT * FROM leads WHERE id = ?', (str(lead_id),)).fetchone())

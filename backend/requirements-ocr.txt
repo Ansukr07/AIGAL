@@ -1,0 +1,8 @@
+# Optional OCR for scanned PDFs and images. Also install the Tesseract program itself:
+#   Windows: https://github.com/UB-Mannheim/tesseract/wiki (tick Hindi and Kannada, add to PATH)
+#   macOS:   brew install tesseract tesseract-lang
+#   Linux:   sudo apt install tesseract-ocr tesseract-ocr-hin tesseract-ocr-kan
+# Without it everything still works; scanned files just have no preview or index text.
+pytesseract>=0.3.10
+pypdfium2>=4
+pillow>=10.1
