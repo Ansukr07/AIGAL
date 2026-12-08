@@ -73,7 +73,7 @@ legal_ai_agents/
 │   │                 # verification/citation/compliance/approval/similar-case nodes
 │   ├── base.py, models.py          # stateless crew wrapper + typed handoffs
 │   └── settings.py, tool_contracts.py
-├── user_side/        # Guidance + Clarification agents (not built yet)
+├── user_side/        # Intent Router, Clarification, Guidance, Matchmaking (deterministic first pass)
 └── shared/           # Source Provider + LLM plumbing (used by both sides)
 ```
 
@@ -165,3 +165,4 @@ corpus is indexed in the shared registry; every agent grounds its claims in that
 registry (`source_id` + exact span). Set `GROQ_API_KEY` in `.env` to run the CrewAI
 crews and LLM-backed checks; the LangGraph nodes still run in deterministic mode
 without it.
+
