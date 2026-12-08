@@ -101,13 +101,14 @@ state = graph.invoke(
 )
 ```
 
-The default LLM factory is Groq's GPT-OSS 120B model (`openai/gpt-oss-120b`),
-configured through CrewAI as `groq/openai/gpt-oss-120b`. Copy `.env.example` to
-`.env`, set `GROQ_API_KEY`, and load it with your deployment's secret manager.
-On accounts where Qwen 3.8 27B has a larger output budget, set
-`LEGAL_AI_MODEL=groq/qwen/qwen3.8-27b`; lower `AIGAL_MAX_TOKENS` accordingly
-when the account enforces a 1,000 output-token/minute cap. The LLM wrapper
-retries Groq's per-minute rate limits automatically.
+The default LLM factory runs Qwen 3.8 27B (`groq/qwen/qwen3.8-27b`) for every
+agent except the Drafting crew, which keeps GPT-OSS 120B
+(`groq/openai/gpt-oss-120b`). Copy `.env.example` to `.env`, set `GROQ_API_KEY`,
+and load it with your deployment's secret manager. Override the defaults with
+`LEGAL_AI_MODEL` (all non-drafting agents) and `LEGAL_AI_DRAFTING_MODEL` (the
+Drafting crew); lower `AIGAL_MAX_TOKENS` when the account enforces a 1,000
+output-token/minute cap. The LLM wrapper retries Groq's per-minute rate limits
+automatically.
 
 ## Demo workspace
 

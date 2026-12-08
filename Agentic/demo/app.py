@@ -138,19 +138,19 @@ def _matter_status() -> None:
 
 
 @st.cache_resource
-def get_llm():
+def get_llm(agent: str | None = None):
     if not os.environ.get("GROQ_API_KEY"):
         return None
     try:
         from legal_ai_agents.lawyer_side.settings import lawyer_llm
 
-        return lawyer_llm()
+        return lawyer_llm(agent)
     except Exception:  # noqa: BLE001 - surfaced in the sidebar status
         return None
 
 
 def _crew(kind: str):
-    llm = get_llm()
+    llm = get_llm(kind)
     if llm is None:
         return None
     from legal_ai_agents.lawyer_side.crew import (

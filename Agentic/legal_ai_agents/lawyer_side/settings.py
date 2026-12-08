@@ -13,7 +13,22 @@ from crewai import LLM
 GROQ_QWEN_MODEL = "groq/qwen/qwen3.8-27b"
 GROQ_GPT_OSS_MODEL = "groq/openai/gpt-oss-120b"
 
+# The Drafting crew keeps GPT-OSS 120B; every other agent runs on Qwen 3.8.
+DRAFTING_AGENT = "drafting"
+
 logger = logging.getLogger("aigal.llm")
+
+
+def agent_model(agent: str | None = None) -> str:
+    """Model id for one agent.
+
+    Drafting defaults to GPT-OSS 120B; every other agent defaults to Qwen 3.8.
+    Override with ``LEGAL_AI_DRAFTING_MODEL`` and ``LEGAL_AI_MODEL``.
+    """
+    if (agent or "").strip().lower() == DRAFTING_AGENT:
+        return os.environ.get("LEGAL_AI_DRAFTING_MODEL", GROQ_GPT_OSS_MODEL)
+    return os.environ.get("LEGAL_AI_MODEL", GROQ_QWEN_MODEL)
+
 
 _RATE_LIMIT_MARKERS = (
     "rate limit",
@@ -138,8 +153,12 @@ def _use_system_certificate_store() -> None:
         pass
 
 
-def lawyer_llm() -> LLM:
-    """Create the CrewAI LLM adapter; requires `GROQ_API_KEY` in the environment."""
+def lawyer_llm(agent: str | None = None) -> LLM:
+    """Create the CrewAI LLM adapter; requires `GROQ_API_KEY` in the environment.
+
+    ``agent`` selects the model (see :func:`agent_model`): pass ``"drafting"``
+    for the Drafting crew, leave it empty for every other agent.
+    """
     api_key = os.environ.get("GROQ_API_KEY")
     if not api_key:
         raise RuntimeError("Set GROQ_API_KEY before running a lawyer-side crew.")
@@ -147,7 +166,7 @@ def lawyer_llm() -> LLM:
     _install_rate_limit_retry()
     _use_system_certificate_store()
     return LLM(
-        model=os.environ.get("LEGAL_AI_MODEL", GROQ_GPT_OSS_MODEL),
+        model=agent_model(agent),
         api_key=api_key,
         # Groq's free tier allows ~8k tokens/minute. Keep the output request
         # small enough that prompt + completion fits the window; the retry

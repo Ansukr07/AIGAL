@@ -123,6 +123,7 @@ def build_lawyer_graph(
     *,
     provider: SourceProvider,
     llm: Any = None,
+    drafting_llm: Any = None,
     workers: dict[str, Worker] | None = None,
     checkpointer: BaseCheckpointSaver | None = None,
     max_loops: int = 2,
@@ -136,6 +137,8 @@ def build_lawyer_graph(
     wrap the CrewAI crews, and ``SimilarCaseAgent(...)`` (already callable) for
     the similar-cases node. When ``workers`` is omitted, the three crews are
     wired from ``crewai`` LLM ``llm`` and the default Source Provider tools.
+    ``drafting_llm`` overrides the LLM for the Drafting crew only; it defaults
+    to ``llm``.
     """
     if workers is None:
         if llm is None:
@@ -148,14 +151,23 @@ def build_lawyer_graph(
         )
         from ...shared import source_provider as sp
 
+        drafting_llm = drafting_llm or llm
         crew_tools = sp.tools(provider, llm)
+        drafting_tools = (
+            crew_tools
+            if drafting_llm is llm
+            else sp.tools(provider, drafting_llm)
+        )
         workers = {
             "research": run_worker(
                 ResearchCrew(llm=llm, tools=named_tools(crew_tools, RESEARCH_TOOLS)),
                 "research",
             ),
             "drafting": run_worker(
-                DraftingCrew(llm=llm, tools=named_tools(crew_tools, DRAFTING_TOOLS)),
+                DraftingCrew(
+                    llm=drafting_llm,
+                    tools=named_tools(drafting_tools, DRAFTING_TOOLS),
+                ),
                 "drafting",
             ),
             "strategy": run_worker(
