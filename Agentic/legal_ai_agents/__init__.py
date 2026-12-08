@@ -1,7 +1,7 @@
 """Legal AI agents, segregated by side (spec sections 4-6).
 
 - ``legal_ai_agents.lawyer_side`` — crews, pipeline nodes, graph builder.
-- ``legal_ai_agents.user_side`` — Guidance and Clarification agents (to come).
+- ``legal_ai_agents.user_side`` — Intent Router, Clarification, Guidance and Matchmaking agents (deterministic first pass).
 - ``legal_ai_agents.shared`` — Source Provider and LLM plumbing.
 
 The lazy aliases below keep the historical flat imports working
@@ -71,3 +71,4 @@ def __getattr__(name: str):
 
         return getattr(nodes, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
