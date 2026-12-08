@@ -8,6 +8,7 @@ import math
 from io import BytesIO
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
+from . import ocr
 
 STOP_WORDS = {'about', 'after', 'against', 'and', 'are', 'can', 'case', 'for', 'from', 'have', 'into', 'law', 'legal', 'should', 'that', 'the', 'their', 'this', 'under', 'what', 'when', 'with'}
 
@@ -32,6 +33,12 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
 
 def extract_pages(content: bytes) -> tuple[int, list[tuple[int, str]]]:
     """Extract a bounded amount of selectable text while retaining PDF page numbers."""
+    page_count, pages, _ = extract_pages_info(content)
+    return page_count, pages
+
+
+def extract_pages_info(content: bytes) -> tuple[int, list[tuple[int, str]], bool]:
+    """Like extract_pages, plus whether optional OCR was needed because the PDF has no text layer."""
     if not content.startswith(b'%PDF-'):
         raise ValueError('The uploaded file is not a PDF.')
     try:
@@ -48,9 +55,13 @@ def extract_pages(content: bytes) -> tuple[int, list[tuple[int, str]]]:
                 total_chars += len(text)
             if total_chars >= 250000:
                 break
+        used_ocr = False
+        if not pages:
+            pages = ocr.ocr_pdf_pages(content)
+            used_ocr = bool(pages)
         if not pages:
             raise ValueError('No selectable text was found. OCR is needed before indexing.')
-        return page_count, pages
+        return page_count, pages, used_ocr
     except (PdfReadError, OSError, KeyError, TypeError) as exc:
         raise ValueError('The PDF could not be read.') from exc
 
@@ -62,7 +73,7 @@ def fingerprint(content: bytes) -> str:
 def search(connection: sqlite3.Connection, query: str, limit: int = 8) -> list[dict]:
     if limit <= 0:
         return []
-    tokens = [word for word in re.findall(r'[a-z0-9]+', query.lower()) if len(word) > 2 and word not in STOP_WORDS]
+    tokens = [word for word in re.findall(r'(?:[^\W_]|[\u0900-\u0D7F])+', query.lower()) if len(word) > 2 and word not in STOP_WORDS]  # unicode letters/digits, so Hindi and Kannada queries are searched too
     if not tokens:
         return []
     expression = ' OR '.join(f'"{word}"' for word in list(dict.fromkeys(tokens))[:8])
@@ -165,3 +176,4 @@ def hybrid_search(connection: sqlite3.Connection, query: str, vector: list[float
     seen = {item['id'] for item in mixed}
     mixed.extend(item for item in ordered if item['id'] not in seen)
     return mixed[:limit], 'hybrid'
+
