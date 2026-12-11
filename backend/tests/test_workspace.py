@@ -3,7 +3,7 @@ import uuid
 
 def test_profile_defaults_and_update(client):
     body = client.get("/api/profile").json()
-    assert body["firm"] == "Sharma & Associates" and body["verified"] is False
+    assert body == {"name": "", "firm": "", "practice_area": "", "jurisdiction": "India", "verified": False}
     new = {"name": "Meera Rao", "firm": "Rao Legal", "practice_area": "Consumer protection", "jurisdiction": "Karnataka"}
     saved = client.put("/api/profile", json=new).json()
     assert saved["name"] == "Meera Rao" and saved["verified"] is False
