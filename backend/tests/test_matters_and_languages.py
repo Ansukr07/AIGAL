@@ -54,10 +54,15 @@ def test_existing_database_gets_matter_column(client):
 
 def test_tokenizer_keeps_hindi_and_kannada_words(client):
     with main.db() as connection:
-        connection.execute("INSERT INTO corpus_documents (id,kind,title,court,citation,url,date,sha256,page_count,indexed_pages,imported_at) VALUES ('d','statute','Hindi note','Gov','C','https://x.gov.in/a','','h',1,1,'now')")
+        connection.execute("INSERT INTO corpus_documents (id,kind,title,court,citation,url,date,sha256,page_count,indexed_pages,imported_at,review_status) VALUES ('d','statute','Hindi note','Gov','C','https://x.gov.in/a','','h',1,1,'now','approved')")
+        connection.execute("INSERT INTO corpus_documents (id,kind,title,court,citation,url,date,sha256,page_count,indexed_pages,imported_at,review_status) VALUES ('k','statute','Kannada note','Gov','C','https://x.gov.in/b','','k',1,1,'now','approved')")
         connection.execute("INSERT INTO corpus_fts (document_id,title,citation,body,page_no) VALUES ('d','Hindi note','C','उपभोक्ता रिफंड अधिकार',1)")
-        assert corpus.search(connection, "रिफंड अधिकार")
-        assert corpus.search(connection, "ಗ್ರಾಹಕ") == []
+        connection.execute("INSERT INTO corpus_fts (document_id,title,citation,body,page_no) VALUES ('k','Kannada note','C','ಗ್ರಾಹಕ ಮರುಪಾವತಿ ಹಕ್ಕು',1)")
+        hindi = corpus.search(connection, "रिफंड अधिकार")
+        assert [row['id'] for row in hindi] == ['d:p1']
+        kannada = corpus.search(connection, "ಗ್ರಾಹಕ ಮರುಪಾವತಿ")
+        assert [row['id'] for row in kannada] == ['k:p1']
+        assert corpus.search(connection, "ಅಪರಿಚಿತ") == []
 
 
 def test_research_says_english_only_when_no_match(client):
