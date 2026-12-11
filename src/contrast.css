@@ -1,0 +1,73 @@
+/* Keep secondary copy readable on the charcoal workspace. */
+.app .nav-label,.app .workspace small,.app .profile small,.app .breadcrumb,
+.app .page-heading p,.app .eyebrow,.app .stat small,.app .section-heading p,
+.app .matter-link small,.app .table-date,.app .panel-footer,.app footer,
+.app .command-metric small,.app .command-panel-heading p,
+.app .command-chart-axis,.app .command-chart-days,.app .command-chart-caption,
+.app .command-attention-item small,.app .command-recent-list small,
+.app .command-table-head,.app .command-empty,.app .command-research-copy p,
+.app .documents-title p,.app .documents-section-head p,
+.app .documents-card-body small,.app .documents-card-body p,
+.app .documents-card-foot,.app .documents-list-empty,
+.app .documents-table th,.app .documents-table td,
+.app .reference-section-head p,.app .reference-card-body em,
+.app .reference-card-foot,.app .reference-table-scroll th,
+.app .reference-table-scroll td{color:#a4aaa7}
+.app .topbar-search input::placeholder,.app .command-research-strip input::placeholder,
+.app input::placeholder,.app textarea::placeholder{color:#7f8783}
+.chat-app .chat-side-label,.chat-app .chat-profile small,
+.chat-app .chat-history button,.chat-app .research-count,
+.chat-app .research-items small,.chat-app .research-conversation-head span,
+.chat-app .chat-disclaimer,.chat-app .answer-steps b,
+.chat-app .chat-search input::placeholder,
+.chat-app .chat-composer textarea::placeholder{color:#a4aaa7}
+.guided-app .guided-workspace-label,.guided-app .guided-sidebar-bottom>a,
+.guided-app .guided-sidebar nav button:not(.active),
+.guided-app input::placeholder,.guided-app textarea::placeholder{color:#a4aaa7}
+.aigal-landing .public-story .story-person>div>span{color:#515700}
+.aigal-landing .landing-footer-legal button{color:#a6b0ba}
+
+/* Lawyer research: compact AI Threads layout from the supplied reference. */
+.lawyer-chat .chat-sidebar{width:220px;padding:20px 12px;background:#171919}
+.lawyer-chat .chat-main{margin-left:220px;width:calc(100% - 220px)}
+.lawyer-chat .chat-brand{margin:0 8px 26px;font-size:19px}
+.lawyer-chat .chat-workspace-nav>span{font-size:11px;color:#7f8783}
+.lawyer-chat .chat-workspace-nav a{min-height:38px;font-size:13px}
+.lawyer-chat .chat-topbar{height:62px;min-height:62px;padding:0 22px}
+.lawyer-chat .chat-overline{font-size:12px;color:#a4aaa7}
+.lawyer-chat .research-heading{padding:20px 17px 18px}
+.lawyer-chat .research-heading h1{font-size:21px}
+.lawyer-chat .research-heading p{font-size:12px;color:#a4aaa7}
+.lawyer-chat .research-heading button{font-size:12px;padding:10px 14px}
+.lawyer-chat .research-layout{grid-template-columns:280px minmax(0,1fr);height:calc(100vh - 145px);min-height:570px;padding:0 17px 17px}
+.lawyer-chat .research-recent{padding:14px 12px;border-radius:13px 0 0 13px}
+.lawyer-chat .research-recent-title{font-size:14px;margin-bottom:12px}
+.lawyer-chat .research-filter{height:32px}
+.lawyer-chat .research-count{color:#5b626b;font-size:10px}
+.lawyer-chat .research-items{gap:8px}
+.lawyer-chat .research-items>button{min-height:76px;padding:10px 9px;background:#1b1d1d;border:1px solid #303434}
+.lawyer-chat .research-items strong{font-size:12px}
+.lawyer-chat .research-items small{font-size:11px;color:#a4aaa7}
+.lawyer-chat .research-items em{font-size:10px;color:#a4aaa7}
+.lawyer-chat .research-conversation{border-radius:0 13px 13px 0}
+.lawyer-chat .research-conversation-head{height:82px;padding:17px 19px}
+.lawyer-chat .research-conversation-head h2{font-size:18px}
+.lawyer-chat .research-conversation-head span{color:#a4aaa7}
+.lawyer-chat .chat-thread{max-width:none;height:calc(100% - 82px);padding:18px 30px 150px}
+.lawyer-chat .chat-empty{top:49%;width:min(570px,calc(100% - 40px))}
+.lawyer-chat .chat-welcome-mark{width:70px;height:70px;margin-bottom:25px;box-shadow:0 0 0 12px #111313;background:#f3c54a;color:#171714}
+.lawyer-chat .chat-empty h2{font-size:25px}
+.lawyer-chat .chat-empty>p{font-size:13px;color:#a4aaa7;margin:9px auto 16px}
+.lawyer-chat .chat-prompts{display:flex;flex-wrap:wrap;gap:8px;margin:0;justify-content:center}
+.lawyer-chat .chat-prompts button{min-height:0;padding:6px 9px;background:#222525;border:0;border-radius:5px;box-shadow:none;color:#efefea}
+.lawyer-chat .chat-prompts button strong{font-size:11px}
+.lawyer-chat .chat-prompts button small,.lawyer-chat .chat-prompts button svg{display:none}
+.lawyer-chat .chat-composer-wrap{left:50%;bottom:20px;width:min(600px,calc(100% - 44px));padding:0}
+.lawyer-chat .chat-composer{max-width:none;padding:12px 15px;border-radius:10px}
+.lawyer-chat .chat-composer textarea{height:50px;font-size:13px;line-height:1.4}
+.lawyer-chat .chat-compose-bottom button,.lawyer-chat .chat-compose-bottom span{font-size:11px}
+.lawyer-chat .chat-send{width:30px;height:30px}
+.command-chart-empty{min-height:215px;display:grid;place-items:center;text-align:center;padding:24px;color:#5b626b}
+.app .command-chart-caption{display:block;color:#5b626b;margin-top:8px}
+@media(max-width:900px){.lawyer-chat .research-layout{grid-template-columns:230px minmax(0,1fr)}}
+@media(max-width:760px){.lawyer-chat .chat-sidebar{width:min(310px,88vw)}.lawyer-chat .chat-main{margin-left:0;width:100%}.lawyer-chat .research-layout{grid-template-columns:1fr;padding:0 12px 12px;height:calc(100vh - 145px)}.lawyer-chat .research-recent{display:none}.lawyer-chat .research-conversation{border:1px solid #303434;border-radius:13px}.lawyer-chat .chat-composer-wrap{width:calc(100% - 28px)}}

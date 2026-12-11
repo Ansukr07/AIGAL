@@ -21,6 +21,14 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
         indexed_pages INTEGER NOT NULL, imported_at TEXT NOT NULL,
         UNIQUE(url, sha256)
     )''')
+    columns = {row[1] for row in connection.execute('PRAGMA table_info(corpus_documents)')}
+    for name, declaration in (
+        ('jurisdiction', "TEXT NOT NULL DEFAULT 'IN'"), ('effective_date', "TEXT NOT NULL DEFAULT ''"),
+        ('source_license', "TEXT NOT NULL DEFAULT ''"), ('review_status', "TEXT NOT NULL DEFAULT 'pending'"),
+        ('reviewed_by', "TEXT NOT NULL DEFAULT ''"), ('reviewed_at', "TEXT NOT NULL DEFAULT ''"),
+    ):
+        if name not in columns:
+            connection.execute(f'ALTER TABLE corpus_documents ADD COLUMN {name} {declaration}')
     connection.execute('''CREATE VIRTUAL TABLE IF NOT EXISTS corpus_fts USING fts5(
         document_id UNINDEXED, title, citation, body, page_no UNINDEXED
     )''')
@@ -28,6 +36,11 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
         document_id TEXT NOT NULL, page_no INTEGER NOT NULL, model TEXT NOT NULL,
         source_hash TEXT NOT NULL, vector TEXT NOT NULL, created_at TEXT NOT NULL,
         PRIMARY KEY(document_id, page_no, model)
+    )''')
+    connection.execute('''CREATE TABLE IF NOT EXISTS corpus_review_events (
+        id TEXT PRIMARY KEY, document_id TEXT NOT NULL, source_hash TEXT NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('approved','rejected')),
+        reviewer_id TEXT NOT NULL, reviewed_at TEXT NOT NULL
     )''')
 
 
@@ -81,7 +94,7 @@ def search(connection: sqlite3.Connection, query: str, limit: int = 8) -> list[d
         SELECT d.*, f.page_no,
                snippet(corpus_fts, 3, '', '', ' … ', 45) AS excerpt
         FROM corpus_fts AS f JOIN corpus_documents AS d ON d.id = f.document_id
-        WHERE corpus_fts MATCH ? AND d.kind = ?
+        WHERE corpus_fts MATCH ? AND d.kind = ? AND d.review_status='approved'
         ORDER BY bm25(corpus_fts, 0, 3, 4, 1, 0)
         LIMIT ?
     '''
@@ -114,8 +127,8 @@ def search(connection: sqlite3.Connection, query: str, limit: int = 8) -> list[d
 
 
 def embedding_status(connection: sqlite3.Connection, model: str) -> dict:
-    total = connection.execute("SELECT COUNT(*) FROM corpus_fts").fetchone()[0]
-    indexed = connection.execute("SELECT COUNT(*) FROM corpus_embeddings WHERE model=?", (model,)).fetchone()[0]
+    total = connection.execute("SELECT COUNT(*) FROM corpus_fts f JOIN corpus_documents d ON d.id=f.document_id WHERE d.review_status='approved'").fetchone()[0]
+    indexed = connection.execute("SELECT COUNT(*) FROM corpus_embeddings e JOIN corpus_documents d ON d.id=e.document_id WHERE e.model=? AND d.review_status='approved'", (model,)).fetchone()[0]
     return {'totalPages': total, 'indexedPages': indexed, 'model': model}
 
 
@@ -123,7 +136,7 @@ def pages_pending_embeddings(connection: sqlite3.Connection, model: str, limit: 
     return connection.execute('''SELECT f.document_id, f.page_no, f.body, d.sha256
         FROM corpus_fts f JOIN corpus_documents d ON d.id=f.document_id
         LEFT JOIN corpus_embeddings e ON e.document_id=f.document_id AND e.page_no=f.page_no AND e.model=?
-        WHERE e.document_id IS NULL ORDER BY d.imported_at, f.document_id, CAST(f.page_no AS INTEGER) LIMIT ?''',
+        WHERE e.document_id IS NULL AND d.review_status='approved' ORDER BY d.imported_at, f.document_id, CAST(f.page_no AS INTEGER) LIMIT ?''',
         (model, limit)).fetchall()
 
 
@@ -140,7 +153,7 @@ def semantic_search(connection: sqlite3.Connection, vector: list[float], model: 
     scored = []
     for row in connection.execute('''SELECT e.*, f.body, f.title, f.citation, f.page_no, d.kind, d.court, d.date, d.url, d.sha256, d.imported_at
         FROM corpus_embeddings e JOIN corpus_fts f ON f.document_id=e.document_id AND f.page_no=e.page_no
-        JOIN corpus_documents d ON d.id=e.document_id WHERE e.model=?''', (model,)):
+        JOIN corpus_documents d ON d.id=e.document_id WHERE e.model=? AND d.review_status='approved' ''', (model,)):
         candidate = json.loads(row['vector'])
         candidate_norm = math.sqrt(sum(value * value for value in candidate)) or 1.0
         score = sum(a * b for a, b in zip(vector, candidate)) / (norm * candidate_norm)

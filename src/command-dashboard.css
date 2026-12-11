@@ -1,0 +1,142 @@
+/* Dashboard layout based on the supplied Lumen workspace screenshots. */
+.app{--ld-bg:#111313;--ld-rail:#171919;--ld-panel:#1b1d1d;--ld-panel-hi:#222525;--ld-border:#303434;--ld-text:#efefea;--ld-muted:#a4aaa7;--ld-dim:#7f8783;--ld-accent:#f3c54a;--ld-accent-soft:#332c1c;background:#111313;color:#efefea}
+.app .sidebar{width:244px;background:#171919;border-right:1px solid #303434;padding:17px 10px 0}
+.app .brand{font-size:20px;margin:1px 13px 24px;color:#efefea;letter-spacing:-.045em}
+.app .brand-icon{width:27px;height:27px;background:#f3c54a;color:#171714;border-radius:50%}
+.app .workspace{display:none}
+.app .nav-label{font-size:11px;color:#7f8783;text-transform:none;margin:4px 13px 10px}
+.app .sidebar nav{gap:2px}
+.app .sidebar nav button{min-height:40px;padding:8px 12px;color:#afb5b2;font-size:13px;font-weight:500;gap:11px}
+.app .sidebar nav button svg{width:17px;height:17px}
+.app .sidebar nav button.active{background:#303333;color:#fff}.app .sidebar nav button.active svg{color:#f3c54a}
+.app .sidebar nav button.active .count,.app .sidebar nav button.active .new-label{background:#242526!important;color:#fff}
+.app .sidebar-bottom{margin-top:28px;border-top:1px solid #303434;padding-top:14px}
+.app .workspace-route-link{display:none}
+.app .subnav{font-size:13px;min-height:38px;padding:8px 12px}
+.app .profile{padding:14px 5px}
+.app .profile strong{font-size:12px}
+.app .profile small{font-size:11px}
+.app .main-shell{margin-left:244px;width:calc(100% - 244px)}
+.app .topbar{min-height:62px;height:62px;padding:0 28px;border-bottom:1px solid #303434;background:#171919}
+.app .breadcrumb{font-size:12px}
+.app .topbar-search{display:flex;align-items:center;gap:8px;width:min(320px,32vw);height:34px;margin:auto;background:#222525;border:1px solid #3b403c;border-radius:8px;padding:0 10px;color:#a4aaa7}
+.app .topbar-search input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#efefea;font-size:12px}
+.app .topbar-search input::placeholder{color:#7f8783}
+.app .topbar-search>span{font-size:13px;color:#7f8783}
+.app .top-actions{font-size:12px}
+.app main{max-width:none;padding:0 28px}
+.command-dashboard{padding:23px 0 42px;color:#efefea}
+.command-dashboard *{box-sizing:border-box}
+.command-dashboard button{cursor:pointer;font:inherit}
+.command-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}
+.command-heading h1{font-size:25px;line-height:1.2;font-weight:600;letter-spacing:-.035em;margin:0}
+.command-heading p{font-size:13px;color:#a4aaa7;margin:5px 0 0}
+.command-heading-actions{display:flex;align-items:center;gap:10px}
+.command-date,.command-panel-chip{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;border:1px solid #303434;border-radius:8px;padding:0 12px;background:#222525;color:#efefea;font-size:12px;white-space:nowrap}
+.command-black-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:37px;border:1px solid #f3c54a;border-radius:8px;background:#f3c54a;color:#1c1b16;font-size:12px;font-weight:600;padding:0 14px;white-space:nowrap}
+.command-black-button:hover{background:#ffdb76}
+.command-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.command-metric{min-width:0;min-height:126px;display:flex;flex-direction:column;text-align:left;background:#1b1d1d;border:1px solid #303434;border-radius:15px;padding:15px 17px 13px;box-shadow:0 5px 22px #0005;transition:box-shadow .18s,transform .18s}
+.command-metric:hover{box-shadow:0 9px 26px #0007;transform:translateY(-2px)}
+.command-metric-title{display:flex;align-items:center;gap:10px;min-width:0;font-size:13px;font-weight:600;color:#efefea}
+.command-metric-icon{display:grid;place-items:center;width:25px;height:25px;background:#37332a;color:#f3c54a;border-radius:7px;flex:none}
+.command-metric strong{display:block;margin:14px 0 9px;font-size:27px;line-height:1;font-weight:600;letter-spacing:-.035em;color:#efefea}
+.command-metric small{display:flex;align-items:center;gap:5px;min-width:0;color:#a4aaa7;font-size:11px;line-height:1.35}
+.command-metric:nth-child(2){background:linear-gradient(135deg,#1b1d1d 55%,#2c2818 82%,#3a3218)}
+.command-metric:nth-child(4){background:linear-gradient(135deg,#1b1d1d 64%,#2a261c 84%,#3d3420)}
+.command-primary-grid,.command-secondary-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(330px,1fr);gap:16px;margin-bottom:16px}
+.command-secondary-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr)}
+.command-panel{min-width:0;background:#1b1d1d;border:1px solid #303434;border-radius:16px;padding:18px;box-shadow:0 6px 28px #0005}
+.command-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.command-panel-heading h2{font-size:15px;line-height:1.3;font-weight:600;letter-spacing:-.02em;margin:0;color:#efefea}
+.command-panel-heading p{font-size:11px;color:#a4aaa7;margin:3px 0 0}
+.command-panel-heading>button{display:inline-flex;align-items:center;gap:5px;background:#222525;border:1px solid #303434;border-radius:7px;padding:6px 8px;color:#a4aaa7;font-size:11px;white-space:nowrap}
+.command-panel-heading>button:hover,.command-attention-item>button:hover{background:#282b2b;color:#efefea}
+.command-panel-chip{min-height:29px;padding:0 8px;font-size:11px}
+.command-chart-legend{display:flex;gap:18px;font-size:11px;color:#a4aaa7;margin-bottom:11px}
+.command-chart-legend span{display:flex;align-items:center;gap:6px}
+.command-chart-legend i{width:7px;height:7px;background:#3a3e3b}
+.command-chart-legend span+span i{background:#f3c54a}
+.command-chart{height:226px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:5px}
+.command-chart-axis{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:21px;color:#7f8783;font-size:10px}
+.command-chart-plot{display:flex;flex-direction:column;min-width:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(25% - 1px),#303434 calc(25% - 1px),#303434 25%);background-size:100% calc(100% - 21px);background-repeat:no-repeat}
+.command-chart-bars{display:flex;align-items:end;gap:3px;flex:1;min-height:0;padding:0 3px}
+.command-chart-bars>span{position:relative;flex:1;min-width:2px;max-height:93%;background:repeating-linear-gradient(to top,#3a3e3b 0 5px,transparent 5px 7px);border-radius:2px 2px 0 0}
+.command-chart-bars>span i{position:absolute;bottom:0;left:0;right:0;background:repeating-linear-gradient(to top,#f3c54a 0 5px,transparent 5px 7px);border-radius:2px 2px 0 0}
+.command-chart-days{display:flex;justify-content:space-between;color:#7f8783;font-size:10px;height:21px;padding:5px 2px 0}
+.command-chart-caption{font-size:10px;color:#7f8783;margin:7px 0 0}
+.command-attention-list{display:flex;flex-direction:column}
+.command-attention-item,.command-recent-list>button{display:flex;align-items:center;gap:10px;min-height:62px;padding:11px 6px;border-bottom:1px solid #303434}
+.command-attention-item:last-child,.command-recent-list>button:last-child{border-bottom:0}
+.command-item-icon{width:31px;height:31px;display:grid;place-items:center;flex:none;background:#37332a;border-radius:9px;color:#e4c675}
+.command-attention-item>span:nth-child(2),.command-recent-list>button>span:nth-child(2){min-width:0;flex:1}
+.command-attention-item strong,.command-recent-list strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;color:#efefea}
+.command-attention-item small,.command-recent-list small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#a4aaa7;margin-top:3px}
+.command-attention-item>button{background:#222525;border:1px solid #303434;border-radius:7px;padding:5px 9px;color:#a4aaa7;font-size:11px}
+.command-recent-list>button{width:100%;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left}
+.command-recent-list>button:hover,.command-matter-table>button:hover{background:#252929}
+.command-recent-list>button>svg{color:#7f8783}
+.command-matter-table{width:100%}
+.command-table-head,.command-matter-table>button{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(80px,.7fr) minmax(78px,.55fr);align-items:center;gap:9px}
+.command-table-head{min-height:30px;padding:0 10px;border-bottom:1px solid #303434;color:#7f8783;font-size:10px}
+.command-matter-table>button{width:100%;min-height:54px;padding:8px 10px;background:transparent;border:0;border-bottom:1px solid #303434;text-align:left;color:#a4aaa7;font-size:11px}
+.command-matter-table>button>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.command-matter-table>button>span:first-child{display:flex;align-items:center;gap:8px;color:#efefea}
+.command-matter-table>button strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.command-status{justify-self:start;background:#3b3426;color:#e8ce91;border-radius:20px;padding:4px 7px;font-size:10px}
+.command-empty{padding:24px 8px;color:#a4aaa7;font-size:12px;line-height:1.5}
+.command-empty button{color:#f3c54a;text-decoration:underline;text-underline-offset:2px}
+.command-research-strip{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#202222;border:1px solid #303434;border-radius:15px}
+.command-research-copy{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.command-research-symbol{width:34px;height:34px;display:grid;place-items:center;flex:none;background:#f3c54a;color:#1c1b16;border-radius:9px}
+.command-research-copy h2{font-size:13px;margin:0;color:#efefea}
+.command-research-copy p{font-size:11px;margin:3px 0 0;color:#a4aaa7}
+.command-research-strip label{display:flex;align-items:center;gap:7px;min-width:200px;width:32%;padding:0 10px;height:37px;border:1px solid #454a46;border-radius:8px;background:#252828;color:#a4aaa7}
+.command-research-strip input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:#efefea;font-size:12px}
+.command-research-strip input::placeholder{color:#7f8783}
+.app .command-dashboard button:focus-visible,.app .command-dashboard input:focus-visible{outline:2px solid #f3c54a;outline-offset:2px}
+@media(max-width:1200px){.command-primary-grid,.command-secondary-grid{grid-template-columns:1fr 1fr}.command-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.command-research-strip{flex-wrap:wrap}.command-research-strip label{width:auto;flex:1}}
+@media(max-width:920px){.command-primary-grid,.command-secondary-grid{grid-template-columns:1fr}.app .sidebar{width:220px}.app .main-shell{margin-left:220px;width:calc(100% - 220px)}}
+@media(max-width:760px){.app .sidebar{width:min(310px,88vw)}.app .main-shell{margin-left:0;width:100%}.app .topbar-search{width:min(220px,38vw);margin-left:auto;margin-right:12px}.app .topbar-search>span{display:none}.app main{padding:0 17px}.command-heading{flex-direction:column}.command-heading-actions{width:100%;justify-content:space-between}.command-metrics{gap:9px}.command-metric{min-height:116px;padding:13px}.command-metric-title{font-size:12px}.command-metric strong{font-size:24px}.command-panel{padding:15px}.command-chart{height:200px}.command-chart-bars{gap:2px}.command-research-strip{align-items:stretch}.command-research-copy{flex-basis:100%}.command-research-strip label{min-width:0;flex:1}.command-research-strip>.command-black-button{flex:none}}
+@media(max-width:560px){.app .topbar-search{display:none}}
+@media(max-width:470px){.command-heading h1{font-size:23px}.command-metrics{grid-template-columns:1fr 1fr}.command-metric small{font-size:10px}.command-metric-title{gap:6px}.command-metric-icon{width:22px;height:22px}.command-table-head,.command-matter-table>button{grid-template-columns:minmax(0,1fr) minmax(70px,.6fr)}.command-table-head span:nth-child(2),.command-matter-table>button>span:nth-child(2){display:none}.command-research-strip label{flex-basis:100%}.command-research-strip>.command-black-button{width:100%}}
+@media(prefers-reduced-motion:reduce){.command-metric{transition:none}.command-metric:hover{transform:none}}
+
+/* Reference dashboard proportions and surface treatment. */
+.app .sidebar{width:236px;padding-top:18px;background:#171919}
+.app .main-shell{margin-left:236px;width:calc(100% - 236px)}
+.app .brand{margin-bottom:31px}
+.app .sidebar nav{gap:1px}
+.app .sidebar nav button{min-height:40px}
+.app .sidebar-bottom{margin-top:25px}
+.app .plan-card,.app .profile{display:none}
+.app .topbar{height:64px;min-height:64px}
+.app .topbar-search{width:min(300px,30vw)}
+.app .demo-chip,.app .jurisdiction{display:none}
+.app main{padding:0 24px}
+.command-dashboard{padding-top:18px}
+.command-heading{margin-bottom:15px}
+.command-heading h1{font-size:22px;font-weight:600}
+.command-heading p{font-size:12px}
+.command-metrics{gap:12px;margin-bottom:14px}
+.command-metric{min-height:132px;border:1px solid #303434;box-shadow:0 5px 24px #0005;padding:15px 13px 12px}
+.command-metric:nth-child(4){background:#1b1d1d}
+.command-metric-title{font-size:12px;white-space:nowrap;gap:8px}
+.command-metric strong{font-size:24px;margin:17px 0 12px}
+.command-metric small{background:#222525;border-radius:7px;padding:6px 5px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.command-metric-icon{width:24px;height:24px;background:#37332a}
+.command-primary-grid{grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:14px;margin-bottom:14px}
+.command-secondary-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}
+.command-panel{border:1px solid #303434;box-shadow:0 5px 28px #0005;border-radius:16px;padding:16px}
+.command-activity-panel,.command-attention-panel{min-height:318px}
+.command-chart{height:219px}
+.command-chart-axis{font-size:10px}
+.command-chart-bars{gap:2px}
+.command-chart-bars>span{background:repeating-linear-gradient(to top,#3a3e3b 0 6px,transparent 6px 8px)}
+.command-chart-bars>span i{background:repeating-linear-gradient(to top,#6b6554 0 6px,transparent 6px 8px)}
+.command-chart-bars>span:nth-child(25) i{background:repeating-linear-gradient(to top,#f3c54a 0 6px,transparent 6px 8px)}
+.command-chart-caption{display:none}
+.command-attention-item{min-height:61px}
+.command-research-strip{margin-top:16px}
+@media(max-width:920px){.app .sidebar{width:220px}.app .main-shell{margin-left:220px;width:calc(100% - 220px)}.command-primary-grid,.command-secondary-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.app .main-shell{margin-left:0;width:100%}.app .sidebar{width:min(310px,88vw)}.app main{padding:0 17px}}

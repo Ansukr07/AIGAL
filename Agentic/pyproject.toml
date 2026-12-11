@@ -26,5 +26,8 @@ vector = []
 line-length = 100
 target-version = ["py311"]
 
+[tool.setuptools.packages.find]
+include = ["legal_ai_agents*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,87 @@
+/* Lawyer research uses the practice workspace shell and command surfaces. */
+.app.lawyer-guided-workspace{background:#111313;color:#efefea;caret-color:#f3c54a;scrollbar-color:#474b47 #171919}
+.app.lawyer-guided-workspace .guided-content{max-width:1540px;margin:0 auto;padding:18px 28px 12px}
+.app.lawyer-guided-workspace .guided-heading{display:none}
+.app.lawyer-guided-workspace .research-command-heading{align-items:flex-start;margin-bottom:16px}
+.app.lawyer-guided-workspace .research-command-heading .command-heading-actions{flex:none;flex-wrap:nowrap;width:max-content}
+.app.lawyer-guided-workspace .research-command-heading h1{font-family:'DM Sans',sans-serif;font-size:22px;font-weight:600;letter-spacing:-.035em;line-height:1.2;color:#efefea}
+.app.lawyer-guided-workspace .research-command-heading p{max-width:68ch;margin-top:5px;font-size:12px;line-height:1.5;color:#a4aaa7}
+.research-steps{display:flex;flex:none;flex-direction:row;flex-wrap:nowrap;gap:4px;width:max-content;padding:3px;background:#222525;border:1px solid #303434;border-radius:8px}
+.research-steps button{min-height:30px;padding:0 10px;border-radius:6px;color:#a4aaa7;font-size:12px;font-weight:500}
+.research-steps button:hover{color:#efefea;background:#282b2b}
+.research-steps button.active{background:#303333;color:#fff}
+.app.lawyer-guided-workspace .guided-query-row{max-width:none;align-items:flex-end;gap:10px;margin:0;padding:16px;background:#1b1d1d;border:1px solid #303434;border-radius:16px;box-shadow:0 5px 28px #0005}
+.app.lawyer-guided-workspace .guided-query-row textarea{min-height:72px;padding:4px 2px;background:transparent;color:#efefea;font-size:14px;line-height:1.5}
+.app.lawyer-guided-workspace .guided-query-row>.guided-query-attach{width:37px;height:37px;padding:0;display:grid;place-items:center;background:#222525;border:1px solid #303434;border-radius:8px;color:#a4aaa7}
+.app.lawyer-guided-workspace .guided-query-row>.guided-query-attach:hover{background:#282b2b;color:#efefea}
+.app.lawyer-guided-workspace .guided-query-row>button:last-child{min-height:37px;padding:0 14px;border-radius:8px;background:#f3c54a;color:#1c1b16;font-size:12px;font-weight:600}
+.app.lawyer-guided-workspace .guided-query-row>button:last-child:hover{background:#ffdb76}
+.app.lawyer-guided-workspace .guided-filter-row{gap:8px;margin:12px 0 0}
+.app.lawyer-guided-workspace .guided-filter-row span,
+.app.lawyer-guided-workspace .guided-filter-row button{min-height:29px;padding:0 10px;border:1px solid #303434;border-radius:8px;background:#222525;color:#a4aaa7;font-size:12px}
+.app.lawyer-guided-workspace .guided-filter-row button:hover,
+.app.lawyer-guided-workspace .guided-filter-row button[aria-pressed="true"]{background:#303333;border-color:#303333;color:#fff}
+.app.lawyer-guided-workspace .guided-filter-row small{flex-basis:100%;color:#a4aaa7;font-size:12px;line-height:1.45}
+.app.lawyer-guided-workspace .guided-panel,
+.app.lawyer-guided-workspace .guided-upload,
+.app.lawyer-guided-workspace .guided-stage,
+.app.lawyer-guided-workspace .guided-alert{background:#1b1d1d;border:1px solid #303434;border-radius:16px;box-shadow:0 5px 28px #0005;color:#efefea}
+.app.lawyer-guided-workspace .lawyer-agent-panel,
+.app.lawyer-guided-workspace .guided-empty{margin-top:16px}
+.app.lawyer-guided-workspace .guided-panel{padding:16px}
+.app.lawyer-guided-workspace .guided-panel h2,
+.app.lawyer-guided-workspace .guided-panel h3,
+.app.lawyer-guided-workspace .lawyer-agent-panel h2{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;letter-spacing:-.02em;line-height:1.3;color:#efefea}
+.app.lawyer-guided-workspace .guided-panel>p,
+.app.lawyer-guided-workspace .lawyer-agent-panel>p,
+.app.lawyer-guided-workspace .guided-muted,
+.app.lawyer-guided-workspace .guided-disclaimer{color:#a4aaa7;font-size:13px;line-height:1.55}
+.app.lawyer-guided-workspace .lawyer-agent-panel{position:static;inset:auto;width:auto;display:grid;gap:12px}
+.app.lawyer-guided-workspace .lawyer-agent-panel label{display:flex;align-items:center;gap:8px;color:#a4aaa7;font-size:12px}
+.app.lawyer-guided-workspace .lawyer-agent-panel select{min-height:34px;padding:0 10px;border:1px solid #454a46;border-radius:8px;background:#252828;color:#efefea}
+.app.lawyer-guided-workspace .lawyer-agent-panel>button,
+.app.lawyer-guided-workspace .lawyer-agent-panel div>button{justify-self:start;min-height:34px;padding:0 12px;border-radius:8px;background:#f3c54a;color:#1c1b16;font-size:12px;font-weight:600}
+.app.lawyer-guided-workspace .lawyer-agent-panel>button:hover,
+.app.lawyer-guided-workspace .lawyer-agent-panel div>button:hover{background:#ffdb76}
+.app.lawyer-guided-workspace .lawyer-agent-panel div>button+button{background:#222525;border:1px solid #303434;color:#efefea}
+.app.lawyer-guided-workspace .lawyer-agent-panel pre{overflow:auto;padding:12px;border:1px solid #303434;border-radius:8px;background:#222525;color:#efefea;font-size:12px;line-height:1.5}
+.app.lawyer-guided-workspace .guided-empty{max-width:none;margin-top:16px;padding:16px 18px 8px;text-align:left;background:#1b1d1d;border:1px solid #303434;border-radius:16px;box-shadow:0 5px 28px #0005}
+.app.lawyer-guided-workspace .guided-empty>svg{display:none}
+.app.lawyer-guided-workspace .guided-empty h2{margin:0 0 6px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;letter-spacing:-.02em;color:#efefea}
+.app.lawyer-guided-workspace .guided-empty p{font-size:12px;color:#a4aaa7}
+.app.lawyer-guided-workspace .guided-history{margin-top:14px;padding-top:4px;border-top:1px solid #303434;text-align:left}
+.app.lawyer-guided-workspace .guided-history strong{margin:8px 0;color:#a4aaa7;font-size:11px;font-weight:600;letter-spacing:.02em}
+.app.lawyer-guided-workspace .guided-history button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 2px;border-bottom:1px solid #303434;color:#efefea;font-size:13px;text-align:left}
+.app.lawyer-guided-workspace .guided-history button:last-child{border-bottom:0}
+.app.lawyer-guided-workspace .guided-history button:hover{color:#f3c54a}
+.app.lawyer-guided-workspace .research-search-empty{margin:12px 0 0}
+.app.lawyer-guided-workspace .guided-upload{padding:36px 24px;border-style:dashed;border-color:#4a4c46}
+.app.lawyer-guided-workspace .guided-upload h2{font-size:18px;color:#efefea}
+.app.lawyer-guided-workspace .guided-upload :is(p,small){color:#a4aaa7;font-size:13px}
+.app.lawyer-guided-workspace .guided-result-grid,
+.app.lawyer-guided-workspace .guided-source-review,
+.app.lawyer-guided-workspace .guided-document-layout{gap:16px}
+.app.lawyer-guided-workspace :is(input,textarea,select){caret-color:#f3c54a}
+.app.lawyer-guided-workspace .guided-panel .guided-source-empty{border:0;background:transparent;box-shadow:none;padding:12px 0 0}
+.app.lawyer-guided-workspace .guided-source-filters input,
+.app.lawyer-guided-workspace .guided-source-filters select{max-width:none}
+.app.lawyer-guided-workspace .guided-source-filters input,
+.app.lawyer-guided-workspace .guided-source-filters select,
+.app.lawyer-guided-workspace .guided-source-form input,
+.app.lawyer-guided-workspace .guided-source-form select,
+.app.lawyer-guided-workspace .guided-source-form textarea{background:#252828;color:#efefea;border-color:#454a46}
+.app.lawyer-guided-workspace .topbar{position:relative}
+.app.lawyer-guided-workspace .notification-panel strong{color:#efefea}
+@media(max-width:760px){
+  .app.lawyer-guided-workspace .guided-content{padding-top:16px}
+  .app.lawyer-guided-workspace .research-command-heading h1{font-size:23px}
+  .app.lawyer-guided-workspace .research-command-heading .command-heading-actions,
+  .app.lawyer-guided-workspace .research-steps{flex-wrap:wrap;width:100%}
+  .app.lawyer-guided-workspace .guided-query-row{display:grid;grid-template-columns:auto 1fr;align-items:end}
+  .app.lawyer-guided-workspace .guided-query-row textarea{grid-column:1/-1;min-height:88px}
+  .app.lawyer-guided-workspace .guided-query-row>button:last-child{justify-self:end}
+}
+@media(prefers-reduced-motion:reduce){
+  .app.lawyer-guided-workspace .guided-query-row,
+  .app.lawyer-guided-workspace .guided-panel{box-shadow:0 5px 28px #0005}
+}

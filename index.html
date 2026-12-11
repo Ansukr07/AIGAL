@@ -13,8 +13,81 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&amp;f[]=cabinet-grotesk@800&amp;display=swap" />
+    <script>
+      (function () {
+        var path = location.pathname.replace(/\/+$/, '') || '/';
+        function hasSession() {
+          try {
+            var data = JSON.parse(localStorage.getItem('aigal-session') || 'null');
+            return !!(data && data.email && data.name && (data.role === 'advocate' || data.role === 'public'));
+          } catch (e) { return false; }
+        }
+        if (path === '/login' || path === '/signin' || path === '/signup' || !path.startsWith('/app')) return;
+        if (!hasSession()) {
+          location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search));
+          return;
+        }
+        document.documentElement.classList.add('booting');
+        if (path.startsWith('/app/user')) document.documentElement.classList.add('boot-dark');
+        if (path === '/app' || path === '/app/lawyer/research') document.documentElement.classList.add('boot-thread');
+      })();
+    </script>
+    <style>
+      .boot-skeleton{display:none;position:fixed;inset:0;z-index:60;background:#f7f8fa;color:#171a21}
+      html.booting .boot-skeleton{display:flex}
+      html.booting.app-ready .boot-skeleton{animation:boot-hide 180ms ease both;pointer-events:none}
+      html.boot-dark .boot-skeleton{background:#111313}
+      .boot-rail{width:246px;flex:none;padding:22px 14px;border-right:1px solid #e5e7eb;background:#fff;display:flex;flex-direction:column;gap:14px}
+      html.boot-dark .boot-rail{width:256px;background:#171919;border-right-color:#303434}
+      .boot-main{flex:1;min-width:0;display:flex;flex-direction:column}
+      .boot-bar{height:61px;border-bottom:1px solid #e5e7eb;background:#fff}
+      html.boot-dark .boot-bar{background:#171919;border-bottom-color:#303434}
+      .boot-body{padding:32px 30px;display:grid;gap:14px}
+      .boot-bone{position:relative;overflow:hidden;display:block;border-radius:8px;background:#e4e7ee}
+      html.boot-dark .boot-bone{background:#313634}
+      .boot-bone::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.45);animation:boot-pulse 1.2s ease-in-out infinite}
+      html.boot-dark .boot-bone::after{background:rgba(255,255,255,.06)}
+      .boot-logo{width:92px;height:22px;margin:4px 8px 12px}
+      .boot-nav{height:34px}
+      .boot-nav.short{width:74%}
+      .boot-title{width:min(280px,60%);height:24px}
+      .boot-line{width:min(420px,80%);height:12px}
+      .boot-panels{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:14px}
+      .boot-panel{height:240px;border-radius:10px;background:#fff;border:1px solid #e5e7eb}
+      html.boot-dark .boot-panel{background:#1b1d1d;border-color:#303434}
+      .boot-panel.short{height:240px}
+      html.boot-thread .boot-panels{grid-template-columns:repeat(3,minmax(0,1fr));max-width:860px;margin:18px auto 0}
+      html.boot-thread .boot-panel{height:110px}
+      html.boot-thread .boot-body{justify-items:center;padding-top:72px}
+      html.boot-thread .boot-title{width:min(320px,70%);height:28px}
+      @keyframes boot-pulse{50%{opacity:.45}}
+      @keyframes boot-hide{to{opacity:0;visibility:hidden}}
+      @media(max-width:760px){.boot-rail{display:none}.boot-body{padding:24px 16px}.boot-panels{grid-template-columns:1fr}}
+      @media(prefers-reduced-motion:reduce){.boot-bone::after{animation:none;opacity:.7}html.booting.app-ready .boot-skeleton{animation-duration:1ms}}
+    </style>
   </head>
   <body>
+    <div class="boot-skeleton" aria-hidden="true">
+      <aside class="boot-rail">
+        <span class="boot-bone boot-logo"></span>
+        <span class="boot-bone boot-nav"></span>
+        <span class="boot-bone boot-nav"></span>
+        <span class="boot-bone boot-nav short"></span>
+        <span class="boot-bone boot-nav"></span>
+        <span class="boot-bone boot-nav short"></span>
+      </aside>
+      <div class="boot-main">
+        <div class="boot-bar"></div>
+        <div class="boot-body">
+          <span class="boot-bone boot-title"></span>
+          <span class="boot-bone boot-line"></span>
+          <div class="boot-panels">
+            <span class="boot-panel"></span>
+            <span class="boot-panel short"></span>
+          </div>
+        </div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

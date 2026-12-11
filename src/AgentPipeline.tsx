@@ -1,0 +1,13 @@
+import {useEffect, useState} from 'react';
+import {api} from './api';
+type State={__interrupt__?:{value:{cited_outcome?:{text?:string;citations?:unknown[]}}}[];cited_outcome?:{text?:string;citations?:unknown[]};approval?:{status:string}};
+type Result={thread_id:string;state:State};
+export default function AgentPipeline({query}:{query:string}){
+ const [available,setAvailable]=useState<boolean|null>(null),[intent,setIntent]=useState('research'),[result,setResult]=useState<Result|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ async function refreshStatus(){try{const status=await api<{available:boolean}>('/agentic/status');setAvailable(Boolean(status.available))}catch(e){setAvailable(false);setError(e instanceof Error?e.message:String(e))}}
+ useEffect(()=>{void refreshStatus();const onFocus=()=>void refreshStatus();window.addEventListener('focus',onFocus);return()=>window.removeEventListener('focus',onFocus)},[]);
+ async function send(path:string,body:object){setBusy(true);setError('');try{const data=await api<Result>('/agentic/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});setResult(data)}catch(e){setError(e instanceof Error?e.message:String(e));await refreshStatus()}finally{setBusy(false)}}
+ const paused=result?.state.__interrupt__?.[0]?.value;
+ const outcome=paused?.cited_outcome||result?.state.cited_outcome;
+ return <section className="guided-panel lawyer-agent-panel"><h2>Lawyer agent pipeline</h2><p>Review source-grounded output before approving it.</p><label>Agent <select value={intent} onChange={e=>setIntent(e.target.value)}><option value="research">Research</option><option value="drafting">Drafting</option><option value="strategy">Strategy</option><option value="similar_cases">Similar cases</option></select></label> <button disabled={available!==true||busy||query.trim().length<5} onClick={()=>send('run',{query,intent})}>{busy?'Running…':'Run agent'}</button>{available===null?<p>Checking agent availability…</p>:!available&&<p>Agent service is currently unavailable.</p>}{error&&<p role="alert">{error}</p>}{outcome&&<><h3>Agent output</h3><pre style={{whiteSpace:'pre-wrap'}}>{outcome.text||'No verified text returned.'}</pre>{Boolean(outcome.citations?.length)&&<details><summary>Citations</summary><pre>{JSON.stringify(outcome.citations,null,2)}</pre></details>}</>}{paused&&<div><button disabled={busy} onClick={()=>send('decision',{thread_id:result?.thread_id,status:'approved'})}>Approve as lawyer</button> <button disabled={busy} onClick={()=>send('decision',{thread_id:result?.thread_id,status:'rejected'})}>Reject</button></div>}{result?.state.approval&&<p>Decision: {result.state.approval.status}</p>}</section>
+}

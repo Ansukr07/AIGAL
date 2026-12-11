@@ -11,7 +11,7 @@
 .guided-guide-table-wrap{max-width:100%;overflow-x:auto;margin:13px 0 20px;border:1px solid var(--g-line);border-radius:8px}
 .guided-guide-content table{width:100%;border-collapse:collapse;min-width:520px;font-size:11px;line-height:1.55}
 .guided-guide-content th,.guided-guide-content td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--g-line)}
-.guided-guide-content th{font-weight:700;background:#f7f8fa;color:var(--g-ink)}
+.guided-guide-content th{font-weight:700;background:#222525;color:var(--g-ink)}
 .guided-guide-content tr:last-child td{border-bottom:0}
 .guided-document-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
 .guided-document-layout>.guided-panel,.guided-document-layout .guided-source-empty{min-width:0}
