@@ -8,7 +8,7 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE = ['localhost', '127.0.0.1'].includes(window.location.hostname) ? 'http://127.0.0.1:8017/api' : '/api';
+const API_BASE = '/api';
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);

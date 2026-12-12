@@ -91,3 +91,18 @@
 :is(.public-workspace,.lawyer-guided-workspace) .guided-reading-point :is(strong,blockquote,p){color:var(--g-ink);font-size:15px;line-height:1.6}
 :is(.public-workspace,.lawyer-guided-workspace) .guided-reading-point a{color:#f3c54a;font-size:14px;line-height:1.5}
 :is(.public-workspace,.lawyer-guided-workspace) .guided-source-card small{font-size:13px;overflow-wrap:anywhere}
+
+/* Public Ask provider consent and readable control states. */
+.public-workspace .guided-ai-consent{display:flex;align-items:flex-start;gap:10px;max-width:1050px;margin:13px 0 18px;padding:13px 15px;border:1px solid #494536;border-radius:9px;background:#242319;color:#d8d5c8;font-size:14px;line-height:1.5}
+.public-workspace .guided-ai-consent input{flex:none;margin-top:4px;accent-color:var(--g-accent)}
+.public-workspace .guided-query-row>button[type=submit]{background:var(--g-accent);color:#171713;border:1px solid var(--g-accent);font-weight:700}
+.public-workspace .guided-query-row>button[type=submit]:hover{background:#ffdb76;border-color:#ffdb76}
+.public-workspace .guided-query-row>button.guided-query-attach{background:#303432;color:#e4e7e1;border:1px solid #515651}
+.public-workspace .guided-query-row>button.guided-query-attach:hover{background:#3a403b;border-color:#777c70}
+.public-workspace .guided-result-section,.public-workspace .guided-reading-draft,.public-workspace .guided-agent-guide{color:var(--g-ink)}
+.public-workspace .guided-answer button:not(.guided-next-step>button):not(.guided-followups>button){border:1px solid #515651;border-radius:8px;background:#2a2e2c;color:#e5c77b;padding:9px 12px}
+.public-workspace .guided-answer button:not(.guided-next-step>button):not(.guided-followups>button):hover{background:#373b36;border-color:#81754e;color:#ffdf8a}
+.public-workspace .guided-followups>button{background:#292d2b;color:#efefea}
+.public-workspace .guided-followups>button:hover{background:#373b36}
+.public-workspace .guided-next-step>button{background:var(--g-accent);color:#171713}
+.public-workspace .guided-matter-delete{background:#302326;color:#ffc1c8}

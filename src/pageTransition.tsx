@@ -47,12 +47,13 @@ export function PageSheet({ signature, children }: { signature: string; children
     if (document.documentElement.classList.contains('vt-hold')) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     node.getAnimations().forEach(animation => animation.cancel());
-    node.animate(
+    const animation = node.animate(
       reduce
         ? [{ opacity: 0 }, { opacity: 1 }]
         : [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
-      { duration: reduce ? 160 : 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' },
+      { duration: reduce ? 160 : 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
     );
+    animation.onfinish = () => animation.cancel();
   }, [signature]);
   return <div className="page-sheet" ref={ref}>{children}</div>;
 }

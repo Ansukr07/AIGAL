@@ -1,11 +1,11 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, Check, FolderOpen, Loader2, Menu, PanelLeft, PanelLeftClose, Plus, Scale, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Check, FolderOpen, Loader2, Menu, PanelLeft, PanelLeftClose, Plus, Scale, Search, X } from 'lucide-react';
 import { api, ApiError } from './api';
 import { currentSession, signOut } from './session';
 
 type Matter = { id: string; title: string; client: string; domain: string; status: string };
 type Source = { title?: string; citation?: string; court?: string; date?: string; url?: string; summary?: string };
-type Research = { id: string; query: string; summary: string; steps: string[]; sources: Source[]; status: string; retrievalMode?: string };
+type Research = { id: string; query: string; summary: string; steps: string[]; sources: Source[]; status: string; retrievalMode?: string; llmUsed?: boolean; matter_id?: string | null };
 type Citation = { marker?: number; formatted?: string | null; link?: string; link_status?: string; source_id?: string };
 type AgentOutcome = { text?: string; citations?: Citation[]; note?: string };
 type AgentState = { __interrupt__?: { value?: { cited_outcome?: AgentOutcome } }[]; cited_outcome?: AgentOutcome; approval?: { status: string } };
@@ -47,6 +47,13 @@ function displayQuery(query: string) {
   const rest = query.slice(clientAt + '. Client: '.length);
   const split = rest.indexOf('. ');
   return split === -1 ? query : rest.slice(split + 2);
+}
+
+function researchBelongsToMatter(research: Research, matter: Matter) {
+  if (research.matter_id) return research.matter_id === matter.id;
+  // Older history predates explicit matter links; recover those associations
+  // from the matter context that was embedded in the saved query.
+  return research.query.startsWith(`Matter: ${matter.title}. Client: ${matter.client}.`);
 }
 
 function safeHttpUrl(url?: string) {
@@ -92,6 +99,8 @@ export default function ResearchChat() {
   const [error, setError] = useState('');
   const [agentAvailable, setAgentAvailable] = useState<boolean | null>(null);
   const [semantic, setSemantic] = useState(() => sessionStorage.getItem('aigal-semantic-consent') === 'true');
+  const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
+  const [aiConsent, setAiConsent] = useState(false);
 
   const matter = matters.find(item => item.id === matterId) || null;
   const agentMeta = agents.find(item => item.id === agent) || agents[0];
@@ -109,10 +118,19 @@ export default function ResearchChat() {
       return true;
     });
   }, [history, needle]);
+  const matterHistory = useMemo(() => {
+    const grouped = new Map<string, Research[]>();
+    for (const item of history) {
+      const linkedMatter = matters.find(candidate => researchBelongsToMatter(item, candidate));
+      if (!linkedMatter) continue;
+      grouped.set(linkedMatter.id, [...(grouped.get(linkedMatter.id) || []), item]);
+    }
+    return grouped;
+  }, [history, matters]);
   const hasThread = turns.length > 0;
 
   function refreshHistory() {
-    api<Research[]>('/research/history?role=lawyer&limit=12')
+    api<Research[]>('/research/history?role=lawyer&limit=100')
       .then(items => { setHistory(items); setHistoryError(''); })
       .catch(cause => setHistoryError(cause instanceof Error ? cause.message : 'Could not load recent research.'))
       .finally(() => setHistoryLoaded(true));
@@ -129,6 +147,9 @@ export default function ResearchChat() {
     api<{ available: boolean }>('/agentic/status')
       .then(status => { if (active) setAgentAvailable(Boolean(status.available)); })
       .catch(() => { if (active) setAgentAvailable(false); });
+    api<{ ai_connected: boolean }>('/health')
+      .then(status => { if (active) setAiAvailable(Boolean(status.ai_connected)); })
+      .catch(() => { if (active) setAiAvailable(false); });
     refreshHistory();
     return () => { active = false; };
   }, []);
@@ -158,6 +179,8 @@ export default function ResearchChat() {
 
   function openHistory(item: Research) {
     cancelFlight();
+    const linkedMatter = matters.find(candidate => researchBelongsToMatter(item, candidate));
+    setMatterId(linkedMatter?.id || null);
     setError('');
     setDraft('');
     setTurns([{
@@ -227,7 +250,7 @@ export default function ResearchChat() {
       const research = await api<Research>('/research', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: scoped, role: 'lawyer', semanticConsent: consent }),
+        body: JSON.stringify({ query: scoped, role: 'lawyer', semanticConsent: consent, aiConsent, matterId: matter?.id || null }),
       });
       if (requestRef.current !== epoch) return;
       patchTurn(turnId, { answer: research });
@@ -278,6 +301,7 @@ export default function ResearchChat() {
           <a className="px-brand" href="/app/lawyer"><Scale size={16} /> AIGAL</a>
           <button className="px-icon" type="button" aria-label="Close sidebar" onClick={() => setMenu(false)}><X size={18} /></button>
         </div>
+        <a className="px-dashboard-back" href="/app/lawyer"><ArrowLeft size={15} /> Back to dashboard</a>
         <button className="px-new" type="button" onClick={newChat}><Plus size={16} /> New chat</button>
         <label className="px-search">
           <Search size={15} />
@@ -310,8 +334,19 @@ export default function ResearchChat() {
                 <li key={item.id}>
                   <button type="button" className={item.id === matterId ? 'active' : ''} aria-current={item.id === matterId ? 'true' : undefined} onClick={() => openMatter(item)}>
                     <FolderOpen size={15} />
-                    <span><strong>{item.title}</strong><small>{item.client} · {item.status}</small></span>
+                    <span><strong>{item.title}</strong><small>{item.client} · {item.status}{matterHistory.get(item.id)?.length ? ` · ${matterHistory.get(item.id)?.length} chats` : ''}</small></span>
                   </button>
+                  {(matterHistory.get(item.id) || []).length > 0 && (
+                    <ul className="px-matter-history" aria-label={`Chat history for ${item.title}`}>
+                      {matterHistory.get(item.id)!.map(chat => (
+                        <li key={chat.id}>
+                          <button type="button" className={turns.some(turn => turn.answer?.id === chat.id) ? 'active' : ''} onClick={() => openHistory(chat)}>
+                            <span><strong className="px-clamp">{displayQuery(chat.query)}</strong><small>{chat.sources?.length || 0} sources</small></span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
@@ -378,6 +413,7 @@ export default function ResearchChat() {
                         {answer.steps?.length > 0 && <ol>{answer.steps.map(step => <li key={step}>{step}</li>)}</ol>}
                         <section className="px-sources" aria-label="Sources">
                           <h2>{answer.retrievalMode === 'hybrid' ? 'Semantic and keyword matches' : 'Keyword matches'}</h2>
+                          {answer.llmUsed && <p className="px-note">AI research plan · Generated from your question and retrieved source leads.</p>}
                           {answer.status && <p className="px-note">{answer.status}</p>}
                           {answer.retrievalMode !== 'hybrid' && semantic && <p className="px-note">Semantic ranking was requested. This result used keyword search.</p>}
                           {answer.sources?.length ? answer.sources.map((source, sourceIndex) => {
@@ -452,10 +488,17 @@ export default function ResearchChat() {
         <form className="px-compose" onSubmit={submit}>
           {error && <p className="px-form-error" role="alert">{error}</p>}
           <textarea value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void ask(); } }} placeholder={matter ? `Ask about ${matter.title}` : 'Ask a legal question'} aria-label="Legal research question" rows={hasThread ? 2 : 3} />
+          <label className="px-ai-consent"><input type="checkbox" checked={aiConsent} disabled={aiAvailable === false} onChange={event => setAiConsent(event.target.checked)} /> {aiAvailable === false ? 'AI provider unavailable; a local plan will be prepared.' : 'Send the question and retrieved source excerpts to the configured AI provider for an AI research plan.'}</label>
           <div>
             <label><input type="checkbox" checked={semantic} onChange={event => { setSemantic(event.target.checked); sessionStorage.setItem('aigal-semantic-consent', String(event.target.checked)); }} /> Search with semantic ranking</label>
-            <span>{agentMeta.name}</span>
-            <button className="px-send" type="submit" aria-label="Ask" disabled={busy}>{busy ? <Loader2 className="spin" size={16} /> : <ArrowUp size={18} />}</button>
+            <div className="px-compose-actions">
+              <label className="px-practice-select"><span>Practice</span>
+                <select aria-label="Choose a practice" value={agent} onChange={event => setAgent(event.target.value as AgentId)}>
+                  {agents.filter(item => item.id !== 'similar_cases').map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+              <button className="px-send" type="submit" aria-label="Ask" disabled={busy || aiAvailable === null || aiAvailable === false || !aiConsent}>{busy ? <Loader2 className="spin" size={16} /> : <ArrowUp size={18} />}</button>
+            </div>
           </div>
         </form>
       </main>

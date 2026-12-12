@@ -1,6 +1,7 @@
 .app:has(.documents-dashboard) .page-heading{display:none}
 .documents-dashboard{padding:30px 0 55px;color:#efefea}
 .documents-dashboard button{cursor:pointer}
+.documents-file-open{border:0;background:none;color:#eee;text-align:left;padding:6px 0;text-decoration:underline;text-underline-offset:3px}.documents-file-open:hover{color:#f3c54a}.documents-preview-backdrop{position:fixed;inset:0;z-index:1000;background:#000a;display:grid;place-items:center;padding:20px}.documents-preview{width:min(720px,100%);max-height:85vh;overflow:auto;background:#171a19;border:1px solid #424744;border-radius:12px;padding:18px;color:#eee}.documents-preview header{display:flex;justify-content:space-between;align-items:center;gap:16px}.documents-preview header button{background:none;border:0;color:inherit;font-size:24px}.documents-preview pre{white-space:pre-wrap;font:inherit;line-height:1.6;margin-top:18px}
 .documents-title,.documents-section-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .documents-title h1{font-size:29px!important;letter-spacing:-.035em;margin:0 0 5px}
 .documents-title h1 span{vertical-align:middle;background:#3b3426;color:#e8ce91;border-radius:6px;padding:3px 8px;font-size:12px;letter-spacing:0}

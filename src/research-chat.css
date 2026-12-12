@@ -4,6 +4,8 @@
 .px-app :focus-visible{outline:2px solid var(--px-gold);outline-offset:3px}
 .px-side{width:272px;flex:none;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;gap:14px;padding:16px 12px 12px;background:var(--px-rail);border-right:1px solid var(--px-line)}
 .px-side-top{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.px-dashboard-back{display:flex;align-items:center;gap:8px;margin:-12px 4px 12px;padding:9px 10px;border:1px solid #3a3e3b;border-radius:9px;background:#262928;color:var(--px-ink);font-size:12px;text-decoration:none}
+.px-dashboard-back:hover{border-color:#68604b;background:#303330}
 .px-brand{display:inline-flex;align-items:center;gap:8px;color:var(--px-ink);font-size:16px;font-weight:700!important;letter-spacing:-.03em}
 .px-icon{display:none;place-items:center;width:34px;height:34px;border-radius:8px;color:var(--px-ink)}
 .px-icon:hover{background:#262928}
@@ -21,6 +23,12 @@
 .px-scroll button span{min-width:0}
 .px-clamp{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .px-scroll ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.px-scroll .px-matter-history{margin:0 0 5px 13px;padding-left:7px;border-left:1px solid #303434;gap:1px}
+.px-scroll .px-matter-history button{padding:6px 7px;color:var(--px-muted)}
+.px-scroll .px-matter-history button strong{font-size:12px;font-weight:500!important}
+.px-scroll .px-matter-history button small{font-size:10px}
+.px-scroll .px-matter-history button:hover{background:#222525;color:var(--px-ink)}
+.px-scroll .px-matter-history button.active{background:#332c1c;color:#f6e7b8}
 .px-scroll button{display:flex;align-items:flex-start;gap:8px;width:100%;padding:8px;border-radius:8px;text-align:left;color:var(--px-ink)}
 .px-scroll button svg{flex:none;margin-top:2px;color:var(--px-muted)}
 .px-scroll button strong,.px-scroll button small{display:block}
@@ -102,7 +110,12 @@
 .px-compose textarea::placeholder{color:#b7beb8}
 .px-compose>div{display:flex;align-items:center;gap:12px;margin-top:8px}
 .px-compose label{display:flex;align-items:center;gap:7px;color:var(--px-muted);font-size:12px}
+.px-compose>.px-ai-consent{margin:10px 2px 0;color:var(--px-muted);font-size:12px;line-height:1.45}
+.px-compose>.px-ai-consent input{flex:0 0 auto;accent-color:var(--px-gold)}
 .px-compose label input{accent-color:var(--px-gold)}
+.px-practice-select{gap:8px!important}
+.px-compose-actions{display:flex;align-items:center;gap:10px;margin:0 0 0 auto!important}
+.px-practice-select select{width:132px;border:1px solid #414644;border-radius:8px;background:#252928;color:var(--px-ink);padding:7px 24px 7px 9px;font:inherit;cursor:pointer}
 .px-compose>div>span{margin-left:auto;color:var(--px-muted);font-size:12px}
 .px-send{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--px-gold);color:var(--px-gold-ink)}
 .px-send:hover{background:#ffda70}
@@ -129,5 +142,6 @@
   .px-empty h1{font-size:30px}
   .px-thread{width:min(760px,calc(100% - 32px))}
   .px-compose>div{flex-wrap:wrap}
+  .px-compose-actions{margin-left:auto!important}
   .px-compose>div>span{margin-left:0}
 }

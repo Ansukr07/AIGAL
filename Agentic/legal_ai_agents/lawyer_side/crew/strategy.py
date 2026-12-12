@@ -94,11 +94,20 @@ class StrategyCrew(BaseLawyerCrew[Any, StrategyOutput]):
             context=[theory, risks],
         )
         report = Task(
-            description="Prepare a strategy report with case theory, strengths/weaknesses, leverage points, procedural options, primary strategy, fallback, and next steps. Every retained claim needs source_id and exact span.",
-            expected_output="A structured StrategyOutput JSON object.",
+            description=(
+                "Prepare a strategy report with case theory, strengths/weaknesses, leverage points, "
+                "procedural options, primary strategy, fallback, and next steps. Every retained "
+                "claim needs a real Source Provider source_id and an exact span returned by a tool. "
+                "Never use placeholders such as 'user_context', invent citations, or turn user "
+                "allegations into verified legal claims. If no authority supports a proposition, "
+                "omit it from claims and state the gap in the report."
+            ),
+            expected_output=(
+                "Exactly one valid JSON object matching StrategyOutput, with string "
+                "strategy_report and a claims array. Do not wrap it in markdown."
+            ),
             agent=recommend,
             context=[theory, risks, counter],
-            output_pydantic=StrategyOutput,
         )
         return Crew(
             agents=[theorist, risk, opponent, recommend],

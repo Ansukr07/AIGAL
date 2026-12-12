@@ -51,8 +51,14 @@ async def main() -> None:
         if fingerprint(data) != source['sha256']:
             raise RuntimeError(f"{source['title']} changed upstream. Review it before updating the pinned hash.")
         file = UploadFile(file=BytesIO(data), filename=source['title'] + '.pdf')
+        params = {key: value for key, value in source.items() if key != 'sha256'}
+        # This calls the FastAPI handler directly, so Form(...) defaults are not
+        # resolved. Supply the remaining optional form fields explicitly.
+        params.setdefault('jurisdiction', 'IN')
+        params.setdefault('effective_date', '')
+        params.setdefault('source_license', '')
         try:
-            result = await import_corpus_pdf(file=file, **{key: value for key, value in source.items() if key != 'sha256'})
+            result = await import_corpus_pdf(file=file, **params)
         except HTTPException as exc:
             if exc.status_code == 409:
                 print(f"Already indexed: {source['title']}")

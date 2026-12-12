@@ -4,7 +4,7 @@ export function skeletonLayout(page: string): SkeletonLayout {
   if (page === 'Overview' || page === 'Home') return 'overview';
   if (page === 'Documents') return 'documents';
   if (page === 'Lawyer directory' || page === 'Find a lawyer') return 'cards';
-  if (page === 'Profile' || page === 'Settings' || page === 'Help' || page === 'Memo' || page === 'Do I need a lawyer?' || page === 'Understand' || page === 'Saved matter') return 'form';
+  if (page === 'Profile' || page === 'Settings' || page === 'Help' || page === 'Memo' || page === 'Understand' || page === 'Saved matter') return 'form';
   if (page === 'Research' || page === 'Ask a question' || page === 'Self-help') return 'thread';
   return 'list';
 }
