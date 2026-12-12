@@ -73,7 +73,9 @@ async def import_entry(entry: dict, data: bytes, dry_run: bool) -> str:
     try:
         result = await main.import_corpus_pdf(
             file=upload, title=entry['title'], kind=entry['kind'], court=entry['court'],
-            citation=entry['citation'], url=entry['url'], date_value=entry.get('date', ''))
+            citation=entry['citation'], url=entry['url'], date_value=entry.get('date', ''),
+            jurisdiction=entry.get('jurisdiction', 'IN'), effective_date=entry.get('effective_date', ''),
+            source_license=entry.get('source_license', ''))
     except HTTPException as exc:
         return 'already indexed' if exc.status_code == 409 else f'FAILED: {exc.detail}'
     return f"indexed {result['indexed_pages']}/{result['page_count']} pages" + (' (OCR, may contain errors)' if result.get('ocr') else '')

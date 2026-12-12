@@ -25,11 +25,18 @@ def manifest(tmp_path, *items):
     return path
 
 
-def test_imports_verified_files_and_skips_repeats(client, tmp_path):
+def test_imports_verified_files_and_skips_repeats(client, tmp_path, monkeypatch):
     m = manifest(tmp_path, entry(tmp_path))
     first = import_corpus.run(m, cache=tmp_path / "c")
     assert first[0][1].startswith("indexed 1/1")
     assert import_corpus.run(m, cache=tmp_path / "c")[0][1] == "already indexed"
+    with main.db() as connection:
+        document_id = connection.execute("SELECT id FROM corpus_documents").fetchone()["id"]
+        assert corpus.search(connection, "limitation") == []  # imported sources stay out of search until reviewed
+    monkeypatch.setenv("AIGAL_ADMIN_TOKEN", "test-admin-token")
+    reviewed = client.post(f"/api/corpus/{document_id}/review", json={"status": "approved"},
+                           headers={"Authorization": "Bearer test-admin-token"})
+    assert reviewed.status_code == 200
     with main.db() as connection:
         assert corpus.search(connection, "limitation")
 
